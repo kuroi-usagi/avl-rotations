@@ -12,12 +12,13 @@ One file, `index.html`. No framework, no dependencies, nothing to install.
 
 ## First time through
 
-Eight cards before anything else, and they start from the beginning: what a
-binary search tree is and why its depth is what costs you, what happens when
-you insert sorted keys (the tree degenerates into a list), and what a rotation
-actually does about it. Only then do heights and balance factors appear, the
-±2 trigger, naming A, B and C, the four shapes, and where delete differs from
-insert.
+Nine cards, starting from the beginning. What a binary search tree is and why
+its height is what a lookup costs. What happens when you insert keys in
+ascending order: the tree degenerates into a linked list. What a balanced tree
+is — the heights of any node's two subtrees differ by at most one — and why
+that bounds the height at log n. Then what a rotation does about it. Heights,
+balance factors, the ±2 trigger, naming A, B and C, the four shapes and the
+insert/delete difference all come after that, once there is a reason for them.
 
 ![The quick-start cards](docs/img/intro.jpg)
 

@@ -301,13 +301,13 @@ footer{margin-top:14px;color:#666;font-size:13px}
   <div class="homebody">
   <div class="course">Data Structures · Balanced Trees</div>
   <h1>AVL Rotations</h1>
-  <p class="intro1">A binary search tree is only fast when it is short. An <b>AVL tree</b> keeps itself short: whenever one side of a node gets 2 levels taller than the other, a <b>rotation</b> fixes it.</p>
+  <p class="intro1">A binary search tree answers a lookup in as many comparisons as the tree is tall. Insert keys in ascending order and it degenerates into a linked list. An <b>AVL tree</b> holds the heights of any node's two subtrees within one of each other, which bounds the height at log n. A <b>rotation</b> is the operation that restores that condition after an insert or a delete.</p>
   <div class="hero" id="hero"></div>
   <ol class="steps3">
-    <li><b>Pick a case</b><span>Six short lessons: one full insert, the four rotations, and deleting a key.</span></li>
-    <li><b>Watch it</b><span>Every pointer change is its own click, with the matching line of code lit up next to the tree.</span></li>
-    <li><b>Try it</b><span>Put the rotation's lines in the right order. A wrong line tells you what it would break.</span></li>
-    <li><b>Practice</b><span>Name the case on trees you have never seen, one after another, until it is automatic.</span></li>
+    <li><b>Pick a case</b><span>Six lessons: one complete insert, the four rotation cases, and a deletion.</span></li>
+    <li><b>Watch it</b><span>Every pointer assignment is a separate click, with the matching line of code highlighted beside the tree.</span></li>
+    <li><b>Try it</b><span>Put the rotation's lines in a valid order. A wrong line says what it would break.</span></li>
+    <li><b>Practice</b><span>Name the case on randomly generated trees. The balance factors are hidden once you are on a streak.</span></li>
   </ol>
   <div class="homebtns"><a class="bigbtn primary" href="#pick">Start ▸</a><a class="bigbtn" href="#sandbox">Sandbox: try your own keys</a></div>
   </div>
@@ -901,7 +901,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select')||$('
   const T=[[40,170,20],[20,90,62],[60,250,62],[10,50,104],[30,130,104],[50,210,104],[70,290,104]],P={};T.forEach(([k,x,y])=>P[k]=[x,y]);
   [[40,20],[40,60],[20,10],[20,30],[60,50],[60,70]].forEach(([p,c])=>b+=`<line x1="${P[p][0]}" y1="${P[p][1]}" x2="${P[c][0]}" y2="${P[c][1]}" stroke="#999"/>`);
   T.forEach(([k,x,y])=>b+=node(x,y,k,k===70?'#070':null));
-  $('#hero').innerHTML=`<figure><svg viewBox="0 0 330 150">${a}</svg><figcaption><b style="color:#c00">Plain BST</b>, keys added in order 10→70: a chain. Finding 70 takes <b>7</b> comparisons.</figcaption></figure><figure><svg viewBox="0 0 340 150">${b}</svg><figcaption><b style="color:#070">AVL tree</b>, same keys, same order: rotations keep it short. Finding 70 takes <b>3</b>.</figcaption></figure>`;
+  $('#hero').innerHTML=`<figure><svg viewBox="0 0 330 150">${a}</svg><figcaption><b style="color:#c00">Plain BST</b>, keys added in order 10→70: a chain. Finding 70 takes <b>7</b> comparisons.</figcaption></figure><figure><svg viewBox="0 0 340 150">${b}</svg><figcaption><b style="color:#070">AVL tree</b>, same keys, same order: rotations hold every node's subtrees within one. Finding 70 takes <b>3</b>.</figcaption></figure>`;
 })();
 /* ---------- screens, cases, puzzle ---------- */
 const CASES={
@@ -1136,8 +1136,8 @@ const iMini=(ox,pts,nm,rot)=>{let o=`<g class="rv" style="animation-delay:${0.12
   o+=`<text class="itag" x="${ox+35}" y="106" fill="#111">${nm}</text>`
     +`<text class="ilb" x="${ox+35}" y="124">${rot}</text></g>`;return o};
 const INTRO=[
- {t:'A search tree is a decision tree',
-  p:'Smaller keys go left, bigger go right. So finding a key means walking <b>one path</b> down. What it costs you is the depth of that path, not the number of nodes.',
+ {t:'A binary search tree', vb:'0 0 300 150',
+  p:'Keys smaller than a node go in its left subtree, larger keys go in its right subtree. To find a key you follow one path down from the root. The number of comparisons is the height of the tree.',
   d:()=>iE(150,43,100,57,.1)+iE(150,43,200,57,.1)
     +iE(100,87,70,97,.3)+iE(100,87,130,97,.3)
     +iE(200,87,170,97,.3)+iE(200,87,230,97,.3)
@@ -1145,26 +1145,38 @@ const INTRO=[
     +iN(100,72,30,null,null,.25,'#2d8a2d')+iN(200,72,70,null,null,.25)
     +iN(70,112,20,null,null,.45)+iN(130,112,40,null,null,.45,'#2d8a2d')
     +iN(170,112,60,null,null,.45)+iN(230,112,80,null,null,.45)
-    +`<text class="ilb" x="150" y="145">looking for 40: three steps, not seven</text>`},
- {t:'Sorted input wrecks it',
-  p:'Add 10, 20, 30, 40 in that order and every node hangs off the right. The tree is now a list, and the depth is the whole size.',
+    +`<text class="ilb" x="150" y="145">seven nodes, three comparisons to reach 40</text>`},
+ {t:'Insert in sorted order and it degenerates', vb:'0 0 300 150',
+  p:'Insert 10, 20, 30, 40 in ascending order. Each key becomes the right child of the one before it. The tree degenerates into a linked list and a search takes n steps instead of log n.',
   d:()=>iE(81,32,99,48,.1)+iE(121,68,139,84,.25)+iE(161,104,179,120,.4)
     +iN(70,22,10,null,null,0)+iN(110,58,20,null,null,.2)
     +iN(150,94,30,null,null,.35)+iN(190,130,40,null,null,.5)
-    +`<text class="itag rv" style="animation-delay:.75s" x="256" y="72" fill="#c00">depth 4</text>`
-    +`<text class="ilb rv" style="animation-delay:.9s" x="256" y="92">no better than</text>`
-    +`<text class="ilb rv" style="animation-delay:.9s" x="256" y="108">a plain list</text>`},
- {t:'A rotation is the repair', vb:'0 0 310 150',
-  p:'Nothing is rebuilt. A few links are re-hung, so the same keys sit in the same order in a shorter tree. That is the whole idea; the rest is knowing <b>when</b> and <b>which</b>.',
+    +`<text class="itag rv" style="animation-delay:.75s" x="256" y="76" fill="#c00">height 4</text>`
+    +`<text class="ilb rv" style="animation-delay:.9s" x="256" y="96">the worst case</text>`
+    +`<text class="ilb rv" style="animation-delay:.9s" x="256" y="112">for every lookup</text>`},
+ {t:'A balanced tree bounds the height', vb:'0 0 310 150',
+  p:'An AVL tree is a binary search tree in which the heights of the two child subtrees of any node differ by at most one. Holding that condition at every node keeps the height proportional to log n, so no lookup can degenerate.',
+  d:()=>{const tri=(x,top,bot,w,dl,col)=>`<polygon class="rv" style="animation-delay:${dl}s" points="${x-w},${bot} ${x+w},${bot} ${x},${top}" fill="#f2f5f8" stroke="${col}" stroke-width="1.5"/>`;
+    let o=iN(77,26,'',null,null,0)+iE(68,39,55,50,.1)+iE(86,39,99,50,.1)
+      +tri(50,50,96,20,.2,'#888')+tri(104,50,110,22,.3,'#888')
+      +`<text class="ilb" x="50" y="90">h</text><text class="ilb" x="104" y="104">h+1</text>`
+      +`<text class="itag rv" style="animation-delay:.5s" x="77" y="140" fill="#2d8a2d">allowed</text>`;
+    o+=iN(237,26,'',null,null,.3)+iE(228,39,215,50,.4)+iE(246,39,259,50,.4)
+      +tri(210,50,96,20,.5,'#888')+tri(264,50,118,22,.6,'#c00')
+      +`<text class="ilb" x="210" y="90">h</text><text class="ilb" x="264" y="112">h+2</text>`
+      +`<text class="itag rv" style="animation-delay:.8s" x="237" y="140" fill="#c00">not an AVL tree</text>`;
+    return o}},
+ {t:'A rotation restores the balance', vb:'0 0 310 150',
+  p:'A rotation changes the shape of the tree without changing the in-order sequence of its keys. One node moves up, another moves down, and only a few pointers are reassigned. This is how an AVL tree repairs itself after an insert or a delete.',
   d:()=>iE(49,37,61,53,.1)+iE(79,77,91,93,.2)
     +iN(40,25,10,null,null,0)+iN(70,65,20,null,null,.15)+iN(100,105,30,null,null,.3)
-    +`<text class="ilb" x="70" y="143">before &#183; depth 3</text>`
+    +`<text class="ilb" x="70" y="143">height 3</text>`
     +`<text class="rv" style="animation-delay:.5s;font:22px Consolas,monospace;text-anchor:middle" x="155" y="78" fill="#555">&#8594;</text>`
     +iE(223,48,207,77,.75)+iE(237,48,253,77,.75)
     +iN(230,35,20,null,null,.65,'#2d8a2d')+iN(200,90,10,null,null,.8)+iN(260,90,30,null,null,.8)
-    +`<text class="ilb" x="230" y="143">after &#183; depth 2</text>`},
+    +`<text class="ilb" x="230" y="143">height 2 &#183; same order: 10 20 30</text>`},
  {t:'Every node carries two numbers',
-  p:'To catch that early, every node tracks its own height. <b style="color:#c2187a">Pink</b> is the height. <b style="color:#1a8a1a">Green</b> is the balance factor: right minus left.',
+  p:'To test that condition cheaply, every node stores its own height. <b style="color:#c2187a">Pink</b> is the height. <b style="color:#1a8a1a">Green</b> is the balance factor: the height of the right subtree minus the height of the left.',
   d:()=>iE(150,57,100,90,.15)+iE(150,57,200,90,.15)
     +iN(150,42,30,1,0,0)+iN(100,105,20,0,0,.35)+iN(200,105,40,0,0,.5)
     +`<text class="ilb" x="150" y="140">a leaf is height 0 · an empty subtree is −1</text>`},
