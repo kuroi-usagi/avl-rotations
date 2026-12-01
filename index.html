@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVL Rotations, Step by Step</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+[hidden]{display:none!important}
+body{margin:0;background:#e6e6e1;color:#111;font:14px/1.5 Consolas,"Liberation Mono",Menlo,Courier,monospace}
+main{max-width:1240px;margin:0 auto;padding:22px 16px}
+.scr{background:#fff;border:1px solid #888;box-shadow:5px 5px 0 #b9b9b3;min-height:calc(100vh - 44px);padding:0 22px 14px;display:flex;flex-direction:column}
+.appbar{display:flex;align-items:center;gap:14px;margin:0 -22px 16px;padding:8px 22px;background:#20364a;color:#dfe7ee;font-size:13px}
+.appbar .logo{color:#fff;font-weight:bold;text-decoration:none;letter-spacing:.3px}
+.appbar .crumbs a{color:#bcd3ea}
+.pfoot{margin-top:auto;padding-top:18px;border-top:1px solid #ddd;color:#777;font-size:12.5px}
+.homebody{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px 0 24px}
+.homebody h1{font-size:clamp(30px,5vw,46px);margin:4px 0 10px}
+.homebody .intro1{max-width:640px;margin:0 auto 16px;font-size:15px}
+.homebody .hero{justify-content:center;max-width:860px;width:100%}
+.homebody .hero svg{height:170px}
+.homebody .homebtns{justify-content:center;margin-top:20px}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;list-style:none;margin:22px 0 0;padding:0;max-width:860px;width:100%;counter-reset:s}
+.steps3 li{counter-increment:s;border:1px solid #bbb;background:#fafafa;padding:10px 12px;text-align:left}
+.steps3 li b{display:block;color:#0a4fa8;font-size:14px;margin-bottom:3px}
+.steps3 li b::before{content:counter(s) ". "}
+.steps3 li span{display:block;font-size:12.5px;color:#444;line-height:1.5}
+@media(max-width:700px){.steps3{grid-template-columns:minmax(0,1fr)}}
+.course{color:#666}
+h1{font-size:24px;margin:2px 0 8px}
+.instructions{max-width:760px;margin:0;color:#333}
+.intro1,.howto1{max-width:820px;margin:0 0 6px}.howto1{color:#444;font-size:13.5px}
+.howto{border:1px solid #bbb;background:#fafafa;padding:8px 12px;margin:12px 0;max-width:780px}
+.howto ol{margin:4px 0 0;padding-left:22px}.howto li{margin:2px 0}
+h2.sec{font-size:16px;margin:18px 0 6px;border-bottom:1px solid #ccc;padding-bottom:2px}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.exrow{margin:12px 0 4px;line-height:2}
+.homebtns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.bigbtn{display:inline-block;border:1px solid #999;background:#f3f3f3;color:#111;padding:10px 18px;text-decoration:none;font-weight:bold}
+.bigbtn.primary{background:#0a66c2;border-color:#084f96;color:#fff}
+.back{color:#0a4fa8;font-size:13.5px}
+.h2{font-size:20px;margin:6px 0}
+.rule1{max-width:760px;margin:0 0 12px;font-size:13.5px;color:#333}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:6px}
+@media(max-width:820px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.cards{grid-template-columns:minmax(0,1fr)}}
+.cardlink{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;border:1px solid #999;background:#fff;padding:16px 12px;color:#111;text-decoration:none;box-shadow:3px 3px 0 #ccc;min-height:190px;justify-content:center}
+.cardlink.wide{grid-column:1/-1;flex-direction:row;min-height:0;padding:10px 16px;justify-content:center;gap:14px}
+.cardlink.wide svg{width:40px;height:40px}
+.cardlink:hover{border-color:#0a66c2;background:#f4f8ff;box-shadow:3px 3px 0 #0a66c2}
+.cardlink svg{flex:none;width:92px;height:92px;border:0;background:none}
+.cardlink b{display:block;font-size:16px;color:#0a4fa8;margin-bottom:4px}.cardlink span{font-size:12.5px;color:#444}
+.cardlink .sig{display:block;margin-top:7px;padding-top:6px;border-top:1px dotted #bbb;font-size:12px;color:#111}
+.cardlink .sig b{display:inline;font-size:12px;color:#c2187a;margin:0}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;border-bottom:2px solid #20364a;padding-bottom:8px;margin-bottom:14px}
+.topbar h2{font-size:20px;margin:0}
+.tabs{display:flex;gap:0;margin-left:auto}
+.tabs button{border-radius:0;margin-left:-1px;background:#f3f3f3}
+.tabs button.on{background:#0a66c2;color:#fff;border-color:#0a66c2}
+.casegrid{display:grid;grid-template-columns:minmax(330px,392px) minmax(0,1fr);gap:16px;align-items:start}
+.explain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.explain dl{margin:0;padding:6px 10px 10px}
+.explain dt{font-weight:bold;color:#0a4fa8;margin-top:9px;font-size:14px}
+.explain dt:first-of-type{margin-top:2px}
+.explain dd{margin:2px 0 0;font-size:13.5px;line-height:1.55}
+.live{display:flex;flex-direction:column;min-width:0}
+@media(max-width:980px){.casegrid{grid-template-columns:minmax(0,1fr)}.explain{flex-direction:row;flex-wrap:wrap;align-items:flex-start}.explain>.card{flex:1 1 320px}}
+@media(max-width:760px){#tab-watch .casegrid>.live{order:1}#tab-watch .casegrid>.explain{order:2;margin-top:4px}}
+/* Try it on a phone: skeleton, then the puzzle, then the picture and hint */
+@media(max-width:760px){
+  #tab-try .explain{display:contents}
+  #tab-try .explain>.card:first-child{order:1}
+  #tab-try .casegrid>.live{order:2}
+  #tab-try .explain>.patbox{order:3}
+  #tab-try .explain>details{order:4}
+}
+.nexttab{margin:14px 0}
+.goal{max-width:760px;margin:0 0 10px}
+.pzgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;min-height:372px}
+@media(max-width:620px){.pzgrid{min-height:0}}
+@media(max-width:620px){.pzgrid{grid-template-columns:minmax(0,1fr)}}
+.pzgrid>.card{display:flex;flex-direction:column}
+.pznote{margin:auto 0 0;padding:6px 8px 8px;font-size:12.5px;color:#666;border-top:1px dotted #ddd}
+.skel{padding:8px 10px;font-size:12.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.skel .done{color:#777}
+.skel .slot{background:#fff2a8;border:1px dashed #b59b00;padding:0 5px}
+.skelnote{margin:0;padding:0 10px 9px;font-size:12.5px;color:#666}
+.explain>details{margin:0}
+.pzgrid h4{margin:0;padding:4px 8px;background:#eee;border-bottom:1px solid #bbb;font-size:13px}
+.snips{padding:8px;display:flex;flex-direction:column;gap:6px}
+.snips button{text-align:left;font-family:inherit;background:#fff}
+.snips button:disabled{opacity:.35}
+.script{margin:0;padding:8px 8px 8px 32px;min-height:168px}
+.script li{border:1px dashed #999;background:#fffef0;padding:4px 8px;margin-bottom:6px;cursor:pointer}
+.script li.bad{border:2px solid #c00;background:#fbe3e3}.script li.good{border:2px solid #070;background:#dff0d8}
+.pzbtns{display:flex;gap:6px;padding:0 8px 8px}
+#pzPic{display:block;width:100%;height:392px}
+#pzRes{margin-top:10px;max-width:900px}
+.res{border:2px solid;padding:8px 12px}.res.ok{border-color:#070;background:#f0faf0}.res.no{border-color:#c00;background:#fff5f5}
+.caseinfo{border-left:3px solid #0a66c2;background:#f7faff;padding:6px 10px;margin:4px 0 8px;max-width:900px}
+.caseinfo .rule{margin:0;font-size:13.5px}
+.exdesc{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13.5px}
+.exdesc:empty{display:none}
+.exdesc svg{flex:none;width:64px;height:64px;background:#fff;border:1px solid #ccc}
+.hero{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px;max-width:820px}
+.hero figure{margin:0;border:1px solid #ccc;background:#fff;flex:1 1 300px;min-width:0}
+.hero figcaption{font-size:12.5px;padding:3px 8px;background:#f5f5f5;border-top:1px solid #ddd}
+.hero svg{display:block;width:100%;height:110px}
+.tg{font-size:13px;color:#333;margin-left:6px;white-space:nowrap}
+.tg input{width:auto;min-height:0;height:auto;padding:0;margin:0 4px 0 0;vertical-align:middle;cursor:pointer}
+#score{margin-left:auto;font-size:13px;color:#333}
+#quiz{margin:0 8px 8px}
+.qbox{border:2px solid #0a66c2;background:#f4f8ff;padding:8px 10px}
+.qbox b{display:block;margin-bottom:6px}
+.qbox button{margin:0 6px 6px 0}
+.qbox .ok{color:#070;font-weight:bold}.qbox .no{color:#c00;font-weight:bold}
+.qbox button.right{background:#dff0d8;border-color:#070}.qbox button.wrong{background:#fbe3e3;border-color:#c00}
+.lbl2{color:#555;margin-right:4px}
+.ex{background:none;border:0;padding:0 2px;min-height:0;color:#0a4fa8;text-decoration:underline;cursor:pointer;font:inherit}
+.ex:hover{background:#eef4fb}
+.ex.on{color:#111;text-decoration:none;font-weight:bold;background:#fff2a8}
+.ex b{display:block;color:#0a4fa8}.ex span{display:block;font-size:12.5px;color:#444;line-height:1.4}
+
+.own{color:#555}
+.opbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 8px;background:#eef4fb;border-bottom:1px solid #bbb}
+#opname{font-size:15px}
+.phases{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.phases li{border:1px solid #bbb;background:#fff;color:#777;padding:1px 8px;font-size:12.5px}
+.phases li.done{color:#070;border-color:#9c9}.phases li.now{background:#0a66c2;color:#fff;border-color:#0a66c2;font-weight:bold}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+button,select,input{font:inherit;color:#111;background:#f3f3f3;border:1px solid #999;padding:5px 10px;min-height:34px;cursor:pointer}
+input{width:80px;background:#fff;cursor:text}
+button:hover{background:#e6e6e6}
+.primary{background:#0a66c2;border-color:#084f96;color:#fff}.primary:hover{background:#084f96}
+button:disabled{color:#999;background:#f7f7f7;border-color:#ccc;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #0a66c2;outline-offset:1px}
+.card{border:1px solid #bbb;background:#fff}
+.card h2{font-size:14px;margin:0;padding:4px 8px;background:#eee;border-bottom:1px solid #bbb}
+.board{padding:0}
+.patbox{background:#fcfcfc}
+.patbox h4{margin:0;padding:4px 8px;font-size:13px;background:#f3f3f3;border-bottom:1px solid #ddd}
+#pat{display:block;width:100%;height:392px}
+@media(max-width:980px){#pat,#pzPic{height:300px}.explain>details{flex:1 1 100%}}
+#svg,#dsvg{display:block;width:100%;height:415px}
+.nt{font:12.5px Consolas,"Liberation Mono",monospace}
+.hgt{font:bold 12px Consolas,monospace;fill:#c2187a}
+.mini{font:bold 12px Consolas,monospace;fill:#0a66c2;text-anchor:middle}
+.hl{font:bold 14px Consolas,monospace;text-anchor:middle}
+.key{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:12px;color:#666;padding:5px 8px;border-top:1px solid #ddd;background:#fafafa}
+.key svg{vertical-align:middle;margin-right:4px}
+.edge{stroke:#777;stroke-width:1.8}
+.cut{stroke:#c00;stroke-width:2;stroke-dasharray:6 4}
+.x{font:bold 18px Consolas,monospace;fill:#c00;text-anchor:middle;dominant-baseline:central}
+.nw{fill:none;stroke:#070;stroke-width:2.6}
+.tr{fill:none;stroke:#888;stroke-width:1.6;stroke-dasharray:4 4}
+.ghost{fill:none;stroke:#aaa;stroke-width:1.2;stroke-dasharray:3 3}
+.nd circle{fill:#fff;stroke:#111;stroke-width:1.6}
+.nd .k{font:bold 15px Consolas,"Liberation Mono",monospace;fill:#111;text-anchor:middle;dominant-baseline:central}
+.bf{font:bold 12px Consolas,monospace;fill:#1a8a1a}
+.bf.bad{fill:#c00;font-weight:bold;font-size:14px}
+.tag{font:bold 14px Consolas,monospace;text-anchor:middle}
+.call{font:bold 12px Consolas,monospace;text-anchor:middle;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:5px}
+.el{font:bold 15px Consolas,monospace;fill:#a60;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:6px}
+.empty{fill:#888;text-anchor:middle;font-size:15px}
+.ht2{font:10px Consolas,monospace;fill:#8a5a00;text-anchor:middle}
+.ovl{position:fixed;inset:0;background:rgba(18,28,38,.66);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.ovl[hidden]{display:none}
+.intro{background:#fff;border:1px solid #666;box-shadow:7px 7px 0 #16293c;width:100%;max-width:540px;max-height:94vh;display:flex;flex-direction:column}
+.ihead{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#20364a;color:#dfe7ee;font-size:12.5px;letter-spacing:.4px}
+.ihead b{flex:1;font-weight:bold}
+.ix{background:none;border:1px solid #567;color:#dfe7ee;font:inherit;cursor:pointer;padding:1px 8px}
+.ix:hover{background:#2c4a66}
+.ibody{padding:14px 16px 4px;overflow-y:auto}
+.ibody h3{margin:0 0 6px;font-size:20px;line-height:1.25}
+.ibody p{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:#333}
+.ibody svg{display:block;width:100%;height:188px;background:#fbfbfb;border:1px solid #e4e4e4}
+.ifoot{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid #ddd;background:#fafafa}
+.dots{display:flex;gap:7px;flex:1}
+.dots i{width:9px;height:9px;display:block;border:1px solid #9ab;background:#fff}
+.dots i.seen{background:#aac4de;border-color:#8aa8c6}
+.dots i.on{background:#0a4fa8;border-color:#0a4fa8}
+.introbtn{font:inherit}
+@keyframes ipop{from{opacity:0;transform:translateY(7px) scale(.82)}to{opacity:1;transform:none}}
+.ovl .rv{animation:ipop .5s ease both;transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.ovl .rv{animation:none}}
+.ik{font:bold 14px Consolas,monospace;fill:#111;text-anchor:middle;dominant-baseline:central}
+.ilb{font:11px Consolas,monospace;fill:#555;text-anchor:middle}
+.itag{font:bold 12px Consolas,monospace;text-anchor:middle}
+.bf2{font:9.5px Consolas,monospace;fill:#1a8a1a}
+.inord{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;padding:7px 10px;border-top:1px solid #eee;background:#fff}
+.inord .lb{font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;color:#666}
+.inord ol{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.inord li{padding:1px 5px;border:1px solid #ddd;background:#fafafa;font:bold 13px Consolas,"Liberation Mono",monospace}
+.inord li.add{background:#e6f5e6;border-color:#070;color:#050}
+.inord .vd{margin-left:auto;font-size:12px;font-weight:bold;color:#2d8a2d}
+.inord .vd.ch{color:#8a5a00}
+.inord .vd.no{color:#c00}
+@media(max-width:760px){
+  .inord{padding:6px 10px;gap:5px}
+  .inord .vd{margin-left:0;flex-basis:100%}
+  .treewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #svg,#dsvg{height:340px;min-width:600px}
+  .key{font-size:12px}
+  .phases li{font-size:12px;padding:1px 6px}
+}
+@media(max-width:760px){
+  #scr-drill .explain{display:contents}
+  #scr-drill .explain>.card:nth-of-type(1){order:1}
+  #scr-drill .casegrid>.live{order:2}
+  #scr-drill .explain>.card:nth-of-type(2){order:3}
+  #scr-drill .explain>.card:nth-of-type(3){order:4}
+}
+@media(min-width:981px){
+  #scr-case{height:calc(100vh - 44px);overflow:hidden}
+  #scr-case>.tab{flex:1;min-height:0;display:flex;flex-direction:column}
+  #scr-case .casegrid{flex:1;min-height:0;align-items:stretch}
+  #scr-case .explain{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+  #scr-case .live{min-height:0}
+  #tab-watch .board{flex:1;min-height:0;display:flex;flex-direction:column}
+  #tab-watch .treewrap{flex:1;min-height:0}
+  #tab-watch #svg{height:100%}
+  #scr-case .pfoot{display:none}
+  #tab-try .live{overflow-y:auto;overscroll-behavior:contain}
+  #scr-drill{height:calc(100vh - 44px);overflow:hidden}
+  #scr-drill .casegrid{flex:1;min-height:0;align-items:stretch}
+  #scr-drill .explain,#scr-drill .live{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  #scr-drill .pfoot{display:none}
+  #scr-case .explain .card.code{flex:none}
+  #scr-case .explain #code{max-height:none;overflow-x:auto}
+  #scr-case .explain .patbox svg{width:100%;height:auto}
+}
+.status.step{margin-top:10px}
+.card.code{margin-top:10px}
+.status.step .howto1{margin:8px 8px 0;font-size:13px}
+.dsteps{margin:0;padding:8px 10px 10px 28px;font-size:13.5px;line-height:1.55}
+.dsteps li{margin:7px 0}
+.dstats{display:flex;text-align:center}
+.dstats div{flex:1;padding:10px 4px;border-right:1px solid #eee}
+.dstats div:last-child{border-right:0}
+.dstats b{display:block;font-size:22px;color:#0a4fa8;line-height:1.1}
+.dstats span{font-size:12px;color:#666}
+.dhint{margin-left:auto;font-size:12.5px;color:#555}
+.dopts{display:flex;flex-wrap:wrap;gap:8px;padding:0 10px 10px}
+.dopts button{min-width:68px;font-weight:bold}
+.dopts button.right{background:#dff0d8;border-color:#070;color:#060}
+.dopts button.wrong{background:#fbe3e3;border-color:#c00;color:#900}
+.dopts button:disabled{opacity:.85}
+#dsvg.hidebf .bf{display:none}
+.dwalk{margin:0 10px 10px;padding:9px 11px;border:1px solid #bcd;border-left:4px solid #0a4fa8;background:#f4f8fd;font-size:13.5px;line-height:1.55}
+.dwalk b{color:#0a4fa8}
+.dbadge{display:inline-block;margin-left:8px;padding:1px 7px;border:1px solid #a07000;background:#fff6d8;color:#7a5600;font-size:11.5px;font-weight:bold;letter-spacing:.3px}
+.dmast{padding:4px 10px 8px}
+.dmast div{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px}
+.dmast span.n{font-weight:bold;min-width:42px}
+.dmast span.bar{flex:1;height:7px;background:#eee;border:1px solid #ddd}
+.dmast span.bar i{display:block;height:100%;background:#4a90d9}
+.dmast div.got span.bar i{background:#2d8a2d}
+.dmast span.tick{width:14px;color:#2d8a2d;font-weight:bold}
+.dsteps li.on{background:#fff6d8;outline:2px solid #e0b000}
+#dFeed{padding:0 10px 10px}
+#dFeed .res{font-size:13.5px;line-height:1.6}
+#dFeed .res b{white-space:nowrap}
+.dnext{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.facts{margin:8px 0 0;padding:8px 10px 0;border-top:1px solid #ddd;list-style:none;font-size:13px;color:#333}
+.facts li{margin:3px 0;padding-left:14px;text-indent:-14px}
+.facts li::before{content:"· ";font-weight:bold}
+.status p{margin:0;padding:4px 8px 6px}
+.status.top{margin-bottom:10px}
+.trow{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-top:1px solid #ddd;background:#fbfbfb}
+.trow h3{flex:1;margin:0;padding:0;font-size:18px;line-height:1.35}
+.board #text{margin:0;padding:0 10px 9px;background:#fbfbfb;border-bottom:1px solid #eee;font-size:13.5px}
+.board .key{border-top:1px solid #ddd}
+@media(max-width:760px){.trow{padding:8px 10px}.trow h3{font-size:16px}}
+.why{min-height:28px;padding:2px 10px;font-size:13px}
+.play{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 8px 8px}
+.count{color:#555;margin-left:12px}
+pre{margin:0;padding:6px 0;font:13px/1.65 Consolas,"Liberation Mono",Menlo,monospace;overflow-x:auto}
+pre div{padding:0 8px;white-space:pre}
+pre div.on{background:#fff2a8;font-weight:bold}
+.trace{margin-top:6px;overflow-x:auto}
+.mem{margin-top:12px}
+.memgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0}
+.memgrid>div{padding:8px 10px;border-right:1px solid #ddd;font-size:13.5px}
+.memgrid>div:last-child{border-right:0}
+pre.m{background:#f7f7f7;border:1px solid #ddd;padding:6px 8px;margin:6px 0;font-size:12.5px;line-height:1.55}
+.hint{color:#444;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #ccc;padding:3px 8px;text-align:left;white-space:nowrap}
+th{background:#f3f3f3}
+tr.now td{background:#fff2a8}
+details{margin-top:6px;border:1px solid #bbb;padding:6px 8px}
+summary{font-weight:bold;cursor:pointer}
+details table{width:auto;margin:6px 0}
+footer{margin-top:14px;color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<section class="scr" id="scr-home">
+  <div class="appbar"><span class="logo">AVL Rotations</span><span class="crumbs">Home</span><button class="ix" id="iAgain" style="margin-left:auto">Replay intro</button></div>
+  <div class="homebody">
+  <div class="course">Data Structures · Balanced Trees</div>
+  <h1>AVL Rotations</h1>
+  <p class="intro1">A binary search tree is only fast when it is short. An <b>AVL tree</b> keeps itself short: whenever one side of a node gets 2 levels taller than the other, a <b>rotation</b> fixes it.</p>
+  <div class="hero" id="hero"></div>
+  <ol class="steps3">
+    <li><b>Pick a case</b><span>Six short lessons: one full insert, the four rotations, and deleting a key.</span></li>
+    <li><b>Watch it</b><span>Every pointer change is its own click, with the matching line of code lit up next to the tree.</span></li>
+    <li><b>Try it</b><span>Put the rotation's lines in the right order. A wrong line tells you what it would break.</span></li>
+    <li><b>Practice</b><span>Name the case on trees you have never seen, one after another, until it is automatic.</span></li>
+  </ol>
+  <div class="homebtns"><a class="bigbtn primary" href="#pick">Start ▸</a><a class="bigbtn" href="#sandbox">Sandbox: try your own keys</a></div>
+  </div>
+  <div class="pfoot">Free to use for teaching.</div>
+</section>
+
+<section class="scr" id="scr-pick" hidden>
+  <div class="appbar"><a class="logo" href="#home">AVL Rotations</a><span class="crumbs"><a href="#home">Home</a> › Pick a case</span></div>
+  <h2 class="h2">Pick a case</h2>
+  <p class="rule1">When a node is out of balance, follow its taller side down two levels. The two letters say which way you went: <b>L</b> = left, <b>R</b> = right. Same letters = straight line = <b>1 rotation</b>. Different letters = zig-zag = <b>2 rotations</b>.</p>
+  <div class="cards" id="cards"></div>
+  <div class="pfoot">Free to use for teaching.</div>
+</section>
+
+<section class="scr" id="scr-drill" hidden>
+  <div class="appbar"><a class="logo" href="#home">AVL Rotations</a><span class="crumbs"><a href="#home">Home</a> › <a href="#pick">Cases</a> › Practice</span></div>
+  <div class="topbar"><h2 id="dTitle">Practice: name the case</h2><span id="dMode2" class="dbadge" hidden></span></div>
+  <div class="casegrid">
+    <aside class="explain">
+      <section class="card"><h2>How to work it out</h2>
+        <ol class="dsteps">
+          <li>Find the <b>lowest</b> node whose BF is <b>−2</b> or <b>+2</b>. That node is <b>A</b>.</li>
+          <li>Look at A's taller child, <b>B</b>. Which way does B lean?</li>
+          <li>Same way as A (or level) → one rotation, <b>LL</b> / <b>RR</b>.<br>The other way → two rotations, <b>LR</b> / <b>RL</b>.</li>
+        </ol>
+        <p class="skelnote">Not every tree needs a rotation. Check before you reach for one.</p>
+      </section>
+      <section class="card"><h2>This run</h2>
+        <div class="dstats"><div><b id="dStreak">0</b><span>streak</span></div><div><b id="dBest">0</b><span>best</span></div><div><b id="dScore">0 / 0</b><span>correct</span></div></div>
+      </section>
+      <section class="card"><h2>Mastery</h2>
+        <div class="dmast" id="dMast"></div>
+        <p class="skelnote" id="dLvl"></p>
+        <p class="skelnote"><button id="dAgain">Walk me through one again ▸</button></p>
+      </section>
+    </aside>
+    <div class="live">
+      <section class="card status top"><div class="opbar"><b id="dNum">Tree 1</b><span class="dhint">heights in pink, BF in green</span></div></section>
+      <section class="card board">
+        <div class="treewrap"><svg id="dsvg" role="img" aria-label="Practice tree"></svg></div>
+        <div class="key">
+          <span><b style="color:#c2187a">pink</b> = height (leaf = 0)</span><span><b style="color:#1a8a1a">green</b> = BF = h(right) − h(left)</span>
+        </div>
+      </section>
+      <section class="card status step">
+        <div class="trow"><h3 id="dQ"></h3></div>
+        <div class="dopts" id="dOpts"></div>
+        <div id="dFeed" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+  <div class="pfoot">Free to use for teaching.</div>
+</section>
+
+<section class="scr" id="scr-case" hidden>
+  <div class="appbar"><a class="logo" href="#home">AVL Rotations</a><span class="crumbs"><a href="#home">Home</a> › <a href="#pick" id="backLink">Cases</a> › <span id="crumbCase"></span></span></div>
+  <div class="topbar"><h2 id="caseTitle"></h2>
+    <nav class="tabs" id="tabs"><button data-tab="watch">1 · Learn &amp; watch</button><button data-tab="try">2 · Try it</button></nav></div>
+
+  <div class="tab" id="tab-watch" hidden>
+  <div class="casegrid">
+  <aside class="explain">
+    <section class="card"><h2 id="explainH">The idea</h2><dl id="learnText"></dl></section>
+    <section class="card patbox"><h4 id="patT">General pattern</h4><svg id="pat" viewBox="0 0 250 440" aria-label="General rotation pattern"></svg></section>
+  <section class="card code"><h2 id="codeTitle">Pseudocode</h2><pre id="code"></pre></section>
+  <h2 class="sec">Want to go deeper?</h2>
+  <details>
+    <summary>Cheat sheet: how to remember the rotations</summary>
+    <div class="memgrid">
+      <div><b>Single rotation (LL)</b>, three lines, always in this order:
+<pre class="m">① A.left  = B.right
+   "A takes B's inner child"
+② B.right = A
+   "B takes A"
+③ return B
+   "B takes A's place"</pre>
+      <span class="hint">Line ② starts with <code>B.right</code>, exactly what line ① ended with, like passing a baton. For <b>RR</b>, swap every left ↔ right.</span></div>
+      <div><b>Double rotation (LR / RL)</b>: the <b>directions</b> read like the name.
+<pre class="m">LR → rotate left at B, then right at A
+RL → rotate right at B, then left at A</pre>
+      <span class="hint">The <i>function</i> names look reversed (LR calls <code>balanceRR</code> then <code>balanceLL</code>) because a function is named for the shape it cures, not the way it turns: <code>balanceLL</code> cures a left-heavy node, and that cure is a <b>right</b> rotation. Directions forwards, function names backwards. The first rotation straightens the zig-zag; the second is a normal single rotation, and C ends on top.</span></div>
+      <div><b>Which case?</b> Two questions:
+<pre class="m">1. BF(A) = −2 → L…   +2 → R…
+2. Does B lean the same way?
+   yes (or 0) → LL / RR
+   no         → LR / RL</pre>
+      <span class="hint">Same way = straight line = one rotation. Opposite way = zig-zag = two.</span></div>
+    </div>
+    <ul class="facts">
+      <li><b>Insert: you can stop at the first fix.</b> Walk up from the new leaf; the first node with BF &plusmn;2 is A. Rebalancing there returns that subtree to the height it had <i>before</i> the insert (in the diagram, h+3 back to h+2), so every ancestor's BF goes back to what it was. One rebalance, then stop.</li>
+      <li><b>Delete: you cannot.</b> A deletion makes a subtree <i>shorter</i>, and that can unbalance a node higher up, then another above that. So you keep checking all the way to the root and may rotate at every level &mdash; up to O(log&nbsp;n) rotations. This is the one place insert and delete genuinely differ.</li>
+      <li>A subtree may change parent because its keys stay between the same two nodes, so the <b>BST order never breaks</b>. The in-order strip under the tree walks the real child pointers on every step and checks the keys still come out ascending.</li>
+      <li><b>Why the height stays O(log n).</b> Ask the opposite question: what is the <i>fewest</i> nodes an AVL tree of height h can have? Call it N(h). The root needs one subtree of height h\u22121 and, at worst, one of height h\u22122, so N(h) = 1 + N(h\u22121) + N(h\u22122) \u2014 Fibonacci. It grows exponentially in h, so h is at most about 1.44\u00b7log\u2082(n). That bound is the whole point of the \u00b11 rule.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Trace table: every step written out, like on paper</summary>
+    <div class="trace"><table id="trace"></table></div>
+  </details>
+  <p class="nexttab"><button class="primary" data-goto="try">Next: try it yourself →</button></p>
+  </aside>
+  <div class="live">
+  <div class="controls" id="ownctl">
+    <span class="lbl2">Your own key:</span>
+    <input type="number" id="key" min="1" max="999" value="25" aria-label="Key">
+    <button class="primary" id="bIns">Insert</button>
+    <button id="bDel">Delete</button>
+    <button id="bClear">Empty tree</button>
+  </div>
+  <section class="card status top" id="opCard">
+      <div class="opbar"><b id="opname"></b><ol class="phases" id="phases"></ol></div>
+    </section>
+
+  <section class="card board">
+    <div class="treewrap"><svg id="svg" role="img" aria-label="AVL tree"></svg></div>
+    <div class="trow"><h3 id="title"></h3><button id="bWhy" class="why" aria-expanded="false">Explain ▸</button></div>
+    <p id="text" aria-live="polite" hidden></p>
+    <div class="inord" id="inord"></div>
+    <div class="key">
+      <span><svg width="30" height="10"><line x1="2" y1="5" x2="28" y2="5" stroke="#070" stroke-width="2.6"/></svg>new link</span>
+      <span><svg width="30" height="10"><line x1="2" y1="5" x2="28" y2="5" stroke="#c00" stroke-width="2" stroke-dasharray="6 4"/></svg>link being removed (✕)</span>
+      <span><svg width="30" height="10"><line x1="2" y1="5" x2="28" y2="5" stroke="#888" stroke-width="1.6" stroke-dasharray="4 4"/></svg>where a node came from</span>
+      <span><b style="color:#c2187a">pink</b> = height (leaf = 0)</span><span><b style="color:#1a8a1a">green</b> = BF = h(right) − h(left)</span>
+    </div>
+  </section>
+
+  <section class="card status step" id="statusCard">
+      <div id="quiz" aria-live="polite"></div>
+      <p class="howto1">Press <b>Next step ▶</b> (or →) to go one step at a time.
+        <label class="tg"><input type="checkbox" id="qz" checked> quiz me</label>
+        <label class="tg"><input type="checkbox" id="short"> short version</label></p>
+      <div class="play">
+        <button id="bFirst" aria-label="Go to first step">|◀</button>
+        <button id="bPrev" aria-label="Previous step">◀</button>
+        <button class="primary" id="bNext" aria-label="Next step">Next step ▶</button>
+        <button id="bPlay">auto-play</button>
+        <button id="bLast" aria-label="Skip to the result">⏭</button>
+        <span id="score"></span><span class="count" id="count"></span>
+      </div>
+    </section>
+
+  </div>
+  </div>
+  </div>
+
+  <div class="tab" id="tab-try" hidden>
+    <div class="casegrid">
+    <aside class="explain">
+      <section class="card"><h2>What you are writing</h2><pre class="skel" id="pzSkel"></pre><p class="skelnote" id="pzSkelNote"></p></section>
+      <section class="card patbox"><h4 id="pzPicT">The picture</h4><svg id="pzPic" viewBox="0 0 250 440"></svg></section>
+      <details id="pzHint"><summary>Stuck? One hint</summary><p id="pzHintT"></p></details>
+    </aside>
+    <div class="live">
+      <p class="goal" id="pzGoal"></p>
+      <p class="howto1">Click a line under <b>Lines you can use</b> to add it, click one under <b>Your code</b> to take it back out, then press <b>Run ▶</b> to check the order.</p>
+      <div class="pzgrid">
+        <div class="card"><h4>Lines you can use (click to add)</h4><div id="snips" class="snips"></div><p class="pznote" id="pzNote"></p></div>
+        <div class="card"><h4>Your code (order matters!)</h4><ol id="script" class="script"></ol>
+          <div class="pzbtns"><button id="pzClear">Clear</button><button class="primary" id="pzRun">Run ▶</button></div></div>
+      </div>
+      <div id="pzRes" aria-live="polite"></div>
+    </div>
+    </div>
+  </div>
+  <div class="pfoot">Free to use for teaching.</div>
+</section>
+</main>
+<div class="ovl" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="iTitle">
+  <div class="intro">
+    <div class="ihead"><b id="iStepLbl"></b><button class="ix" id="iX" hidden>close</button></div>
+    <div class="ibody"><h3 id="iTitle"></h3><p id="iText"></p><svg id="iSvg" viewBox="0 0 300 150" aria-hidden="true"></svg></div>
+    <div class="ifoot"><span class="dots" id="iDots"></span>
+      <button class="introbtn" id="iBack">◂ Back</button>
+      <button class="introbtn primary" id="iNext">Next ▸</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const svg=$('#svg'),pat=$('#pat');
+const ADD=['add(v):','  insert v as a new leaf (normal BST rule)','  for each node on the path back up to the root:','    updateHeight(node)','    bf = height(node.right) − height(node.left)','    if bf == −2:   // left-imbalanced','      if bf(node.left) < 1: balanceLL(node)','      else:                 balanceLR(node)','    if bf == +2:   // right-imbalanced','      if bf(node.right) > −1: balanceRR(node)','      else:                   balanceRL(node)'];
+const CODE={
+ insert:ADD,
+ delete:['remove(v):','  remove v like a BST (2 children: successor rule)',...ADD.slice(2)],
+ LL:['AVLNode balanceLL(AVLNode A):','  AVLNode B = A.left','  A.left = B.right      // T2 moves to A','  B.right = A','  updateHeight(A)','  updateHeight(B)','  return B   // A\'s parent now points to B'],
+ RR:['AVLNode balanceRR(AVLNode A):','  AVLNode B = A.right','  A.right = B.left      // T2 moves to A','  B.left = A','  updateHeight(A)','  updateHeight(B)','  return B   // A\'s parent now points to B'],
+ LR:['AVLNode balanceLR(AVLNode A):','  A.left = balanceRR(A.left)   // 1st: rotate at B','  return balanceLL(A)          // 2nd: rotate at A'],
+ RL:['AVLNode balanceRL(AVLNode A):','  A.right = balanceLL(A.right)  // 1st: rotate at B','  return balanceRR(A)           // 2nd: rotate at A']};
+const RC={A:'#c00',B:'#0a4fa8',C:'#7a1fa2',cur:'#0a66c2',new:'#070',del:'#c00',succ:'#070'};
+const TC={T1:['#d4efd4','#3c8d3c'],T2:['#f8d3e8','#b03a7a'],T3:['#d3e8f8','#2f6fa3'],T4:['#f8e1c8','#b0702a']};
+let root=null,steps=[],cur=0,timer=null,rec=true,op='insert',rows=[],phase=1,opLabel='',answered={},quizOpen=false,score=[0,0];
+const H=n=>n?n.h:-1,up=n=>{n.h=1+Math.max(H(n.l),H(n.r))},BF=n=>H(n.r)-H(n.l);
+let explain=false;
+const sg=b=>(b>0?'+':b<0?'−':'')+Math.abs(b);
+function cl(n){if(!n)return null;const c={k:n.k,l:cl(n.l),r:cl(n.r)};c.h=1+Math.max(c.l?c.l.h:-1,c.r?c.r.h:-1);return c}
+const GX=54,GY=80,RAD=19,TOP=70;let VW=760;
+function sceneOf(t){const P={},kids={},hgt={},bf={};let i=0,md=0;
+  (function g(n,d){if(!n)return;g(n.l,d+1);P[n.k]={i:i++,d};md=Math.max(md,d);hgt[n.k]=n.h;bf[n.k]=(n.r?n.r.h:-1)-(n.l?n.l.h:-1);kids[n.k+'|l']=n.l?n.l.k:null;kids[n.k+'|r']=n.r?n.r.k:null;g(n.r,d+1)})(t,0);
+  const vw=Math.max(760,(i-1)*GX+130),off=(vw-(i-1)*GX)/2;for(const k in P)P[k]={x:off+P[k].i*GX,y:TOP+P[k].d*GY};
+  return{pos:P,kids,hgt,bf,md,vw,empty:!t}}
+const blank=()=>({quiz:null,phase,opLabel,opKind:op,roles:{},notes:[],mini:{},hlEdge:null,newE:[],cutE:[],subs:[],trail:null,pat:null,caseHi:null,hypo:false,codeHead:null,float:null,fpos:null,landed:null,code:op,line:[],title:'',text:'',rows,tN:rows.length});
+function snap(o){if(!rec)return;const sc=sceneOf(cl(root));if(o.float){const q=sc.pos[o.float.at],f=o.float;if(f.mode==='cmp')o.fpos={x:q.x-66,y:q.y};else if(f.mode==='move'){const c=sc.pos[f.to];o.fpos={x:(q.x+c.x)/2+(f.L?-16:16),y:(q.y+c.y)/2}}else o.fpos={x:q.x+(f.L?-GX*.7:GX*.7),y:q.y+GY*.8}}steps.push(Object.assign(blank(),sc,o))}
+function repl(n,c){const p=n.p;if(!p)root=c;else if(p.l===n)p.l=c;else p.r=c;if(c)c.p=p}
+const keysOf=n=>{const a=[];(function g(v){if(!v)return;g(v.l);a.push(v.k);g(v.r)})(n);return a};
+const mini=n=>{const m={};if(n.l)m[n.l.k]=`h=${H(n.l)}`;if(n.r)m[n.r.k]=`h=${H(n.r)}`;return m};
+const lr=s=>s==='l'?'left':'right';
+
+function afterScene(Xk,type){const r=cl(root);let par=null,side=null,X=r;while(X.k!==Xk){par=X;side=Xk<X.k?'l':'r';X=X[side]}
+  const L=type==='LL',Y=L?X.l:X.r;if(L){X.l=Y.r;Y.r=X}else{X.r=Y.l;Y.l=X}let nr=r;if(par)par[side]=Y;else nr=Y;return sceneOf(cl(nr))}
+function single(X,type,names,ctx){
+  /* one single rotation: balanceLL / balanceRR */
+  const L=type==='LL',Y=L?X.l:X.r,Ts=L?{T1:X.r,T2:Y.r,T3:Y.l}:{T1:X.l,T2:Y.l,T3:Y.r};
+  const bfB=BF(X),hYb=H(Y),hT={T1:H(Ts.T1),T2:H(Ts.T2),T3:H(Ts.T3)};
+  const home=L?{T1:[X,'r'],T2:[Y,'r'],T3:[Y,'l']}:{T1:[X,'l'],T2:[Y,'l'],T3:[Y,'r']};
+  const anchor={};for(const t in home)anchor[t]={k:home[t][0].k,side:home[t][1]};
+  const tdesc=t=>Ts[t]?`${t} (keys ${keysOf(Ts[t]).join(',')})`:`${t} (empty)`;
+  const roles={};for(const k in names)roles[k]=names[k];
+  const subs=()=>Object.keys(Ts).map(t=>({name:t,keys:Ts[t]?keysOf(Ts[t]):[],root:Ts[t]?Ts[t].k:null,anchor:{...anchor[t]}}));
+  const base=sceneOf(cl(root));const kids={...base.kids};let newE=[];
+  const code=type,pre=ctx?`${ctx} → `:'';
+  const push=o=>{steps.push(Object.assign(blank(),{pos:base.pos,hgt:base.hgt,bf:base.bf,md:base.md,vw:base.vw,kids:{...kids},newE:[...newE],roles,subs:subs(),pat:type,code,codeHead:`${pre}balance${type}(${X.k})`},o))};
+  const xs=L?'left':'right',ys=L?'right':'left',xn=names[X.k],yn=names[Y.k];
+  const alias=ctx?` Inside this function the code calls ${X.k} "A" and ${Y.k} "B" (in our picture they are ${xn} and ${yn}).`:'';
+  push({line:[0,1],title:`Rotate ${L?'right':'left'} at ${X.k}: ${Y.k} goes up, ${X.k} goes down`,
+    text:`This is the ${type} pattern (see the general picture on the right): pull ${Y.k} up, push ${X.k} down.${alias} The pieces: ${tdesc('T1')}, ${tdesc('T2')}, ${tdesc('T3')}. Only T2 changes parent; T1 and T3 stay attached to the same node.`,
+    notes:[{k:X.k,text:`${X.k} goes DOWN`,col:'#c00'},{k:Y.k,text:`${Y.k} goes UP`,col:'#0a4fa8'}]});
+  {const st=steps[steps.length-1],l1=`A.${xs} = B.${ys}`,l2=`B.${ys} = A`,l3='return B';
+   if(st)st.quiz={q:`balance${type}(${X.k}): which line runs FIRST?`,opts:[l2,l3,l1],ans:2,why:`First A takes B's inner child (${l1}). Only then can B take A (${l2}), and finally B takes A's place (${l3}).`}}
+  const OPS=[[2,X,xs,'T2'],[3,Y,ys,X]];const aft=afterScene(X.k,type);
+  const moved={};[X,Y].forEach(v=>moved[v.k]=base.pos[v.k]);for(const t in Ts)for(const k of(Ts[t]?keysOf(Ts[t]):[]))moved[k]=base.pos[k];
+  for(const[ln,P,side,val]of OPS){
+    const key=P.k+'|'+side,old=kids[key],nv=typeof val==='string'?(Ts[val]?Ts[val].k:null):val.k;
+    newE=newE.filter(e=>e!==P.k+'>'+old);kids[key]=nv;if(nv!=null)newE.push(P.k+'>'+nv);
+    if(typeof val==='string')anchor[val]={k:P.k,side};
+    let title,text,nts;
+    if(typeof val==='string'){
+      title=`① A.${xs} = B.${ys}   (${X.k}.${xs} = ${Ts.T2?Ts.T2.k:'null'})`;
+      text=`Memory trick ①: "A takes B's inner child." ${X.k} lets go of ${Y.k} and takes ${tdesc('T2')} as its ${xs} subtree. ${Ts.T2?`That's allowed because every key in T2 is between ${Math.min(X.k,Y.k)} and ${Math.max(X.k,Y.k)}, so it still sits on the correct side of ${X.k}.`:`T2 is empty, so ${X.k}.${xs} just becomes null.`} Now ${Y.k} has no parent, but the code still holds it in variable B.`;
+      nts=[{e:nv!=null?[P.k,nv]:null,k:nv==null?P.k:undefined,text:`① A takes B's inner child\n${X.k}.${xs} = ${Ts.T2?Ts.T2.k:'null'}`,col:'#070'},{k:Y.k,text:`${Y.k}: no parent right now\n(held in variable B)`,col:'#c00'}];
+      push({line:[ln],cutE:[[X.k,Y.k]],title,text,notes:nts});
+    }else{
+      title=`② B.${ys} = A   (${Y.k}.${ys} = ${X.k})`;
+      text=`Memory trick ②: "B takes A." Notice this line starts with B.${ys}, exactly what line ① ended with (passing the baton). ${Y.k}'s ${ys} pointer now points to ${X.k}, so ${X.k} is pushed down to become ${Y.k}'s ${ys} child.${old!=null?` (It used to point to T2, but T2 was already handed to ${X.k} in the previous step.)`:''}`;
+      text+=` Watch the tree: ${Y.k} slides UP, ${X.k} slides DOWN (grey dashed arrows show where they came from). That's the rotation.`;
+      push({line:[ln],pos:aft.pos,md:Math.max(base.md,aft.md),vw:aft.vw,trail:moved,cutE:old!=null?[[Y.k,old]]:[],title,text,notes:[{e:[Y.k,X.k],text:`② B takes A\n${Y.k}.${ys} = ${X.k}`,col:'#070'},{k:Y.k,text:`${Y.k} moved UP`,col:'#0a4fa8'},{k:X.k,text:`${X.k} moved DOWN`,col:'#c00'}]});
+    }
+  }
+  const p=X.p,side0=p?(p.l===X?'l':'r'):null;
+  if(p){kids[p.k+'|'+side0]=Y.k;newE.push(p.k+'>'+Y.k);
+    push({line:[6],pos:aft.pos,md:Math.max(base.md,aft.md),vw:aft.vw,cutE:[[p.k,X.k]],title:`③ return B: ${p.k}.${lr(side0)} = ${Y.k}`,text:`Memory trick ③: "B takes A's place." The function returns ${Y.k}, and the caller stores it where ${X.k} used to be: ${p.k}.${lr(side0)} = ${Y.k}. All pointer changes for this rotation are done.`,notes:[{e:[p.k,Y.k],text:`③ B takes A's place\n${p.k}.${lr(side0)} = ${Y.k}`,col:'#070'}]})}
+  else push({line:[6],pos:aft.pos,md:Math.max(base.md,aft.md),vw:aft.vw,title:`③ return B: ${Y.k} is the new root`,text:`Memory trick ③: "B takes A's place." ${X.k} was the root of the whole tree, so the returned node ${Y.k} becomes the new root. All pointer changes for this rotation are done.`,notes:[{k:Y.k,text:'new root',col:'#070'}]});
+  const setc=(P,sd,v)=>{P[sd]=v;if(v)v.p=P};
+  setc(X,xs==='left'?'l':'r',Ts.T2);setc(Y,ys==='left'?'l':'r',X);Y.p=p;if(!p)root=Y;else p[side0]=Y;
+  up(X);up(Y);
+  const trail={};[X,Y].forEach(v=>trail[v.k]=base.pos[v.k]);for(const t in Ts)if(Ts[t])trail[Ts[t].k]=base.pos[Ts[t].k];
+  const fixHome={T1:[X,xs==='left'?'r':'l'],T2:[X,xs==='left'?'l':'r'],T3:[Y,ys==='left'?'r':'l']};
+  for(const t in fixHome)anchor[t]={k:fixHome[t][0].k,side:fixHome[t][1]};
+  const firstOfTwo=ctx&&ctx.includes('step 1'),side1=xs,side2=ys;
+  const order=`Heights are updated ${X.k} first, then ${Y.k}: ${X.k} is now ${Y.k}'s child, and ${Y.k}'s height depends on it. updateHeight(${X.k}) = 1 + max(${H(X.l)}, ${H(X.r)}) = ${X.h}; updateHeight(${Y.k}) = 1 + max(${H(Y.l)}, ${H(Y.r)}) = ${Y.h}.`;
+  snap({code,codeHead:`${pre}balance${type}(${X.k})`,line:[4,5],roles,subs:subs(),pat:type,
+    title:firstOfTwo?`First rotation done (not balanced yet)`:`Balanced again: BF(${Y.k}) = ${sg(BF(Y))}`,
+    text:firstOfTwo?`This first rotation is not supposed to balance anything. Its only job is to turn the zig-zag into a straight line, so a normal single rotation can finish the job. ${order}`
+      :`Before: ${X.k} had BF ${sg(bfB)}. Its ${side1} side (through ${Y.k}) had height ${hYb}, but its other side, T1, only had height ${hT.T1}. The tall part was T3 (height ${hT.T3}), hanging 2 levels below ${X.k}. The rotation lifted T3 up one level (it now hangs right under ${Y.k}, the new top) and pushed T1 down one level (under ${X.k}). Now ${Y.k}'s two sides have heights ${H(Y.l)} and ${H(Y.r)}, so BF(${Y.k}) = ${sg(BF(Y))}. ${order}`,
+    notes:firstOfTwo?[{k:Y.k,text:`straight line now\n(${X.k} is below ${Y.k})`,col:'#0a4fa8'}]
+      :[{k:Y.k,text:`BF = ${H(Y.r)} − ${H(Y.l)} = ${sg(BF(Y))} ✓\n(${X.k} had ${sg(bfB)})`,col:'#070'},{k:X.k,text:`updated first:\nh = ${X.h}, BF = ${sg(BF(X))}`,col:'#c00'}]});
+  return Y;
+}
+function balance(A,cs){
+  const L=cs[0]==='L',B=L?A.l:A.r;
+  if(cs[0]===cs[1]){
+    rows.push([A.k,cs,'','','',`balance${cs}(${A.k}): ${B.k} up, ${A.k} down`]);
+    return single(A,cs,{[A.k]:'A',[B.k]:'B'},null);
+  }
+  const C=L?B.r:B.l,first=L?'RR':'LL',second=L?'LL':'RR';
+  steps.push(Object.assign(blank(),sceneOf(cl(root)),{code:cs,line:[0],pat:cs,roles:{[A.k]:'A',[B.k]:'B',[C.k]:'C'},title:`${cs} needs two rotations`,
+    text:`A = ${A.k}, B = ${B.k}, C = ${C.k}. The path A → B → C bends (${L?'left, then right':'right, then left'}), so pulling B up would not fix it (next step: we try it and watch it fail). Memory trick: the directions read like the name — ${cs} → rotate ${L?'left':'right'} at B, then ${L?'right':'left'} at A. (The function names run the other way, balance${first} at B then balance${second} at A, because each is named for the shape it cures rather than the way it turns.) A double rotation is just two single rotations: first a rotation at B that straightens the bend into an ${second} shape, then the ${second} rotation at A. In the end C is on top: pull C up, push A down, leave B.`,
+    notes:[{k:A.k,text:`A = ${A.k}`,col:'#c00'},{k:B.k,text:`B = ${B.k}\nbends the other way`,col:'#0a4fa8'},{k:C.k,text:`C = ${C.k}\nwill end on top`,col:'#7a1fa2'}]}));
+  const wt=cs[0]+cs[0],wrong=afterScene(A.k,wt),wb=wrong.bf[B.k];
+  steps.push(Object.assign(blank(),wrong,{code:cs,line:[0],pat:wt,hypo:true,roles:{[A.k]:'A',[B.k]:'B',[C.k]:'C'},title:`What if we only rotate once? → still unbalanced ✗`,
+    text:`This is just a test; it is NOT really done. If we treat this as ${wt} and pull B = ${B.k} up, C = ${C.k} (B's inner child) gets handed to A. Look at ${B.k}: BF = ${sg(wb)}. It is still out of balance, just leaning the other way. The tall part (C's subtree) is in the middle, and a single rotation never moves the middle part up. That's why we need two rotations.`,
+    notes:[{k:B.k,text:`BF = ${sg(wb)}\nSTILL unbalanced ✗`,col:'#c00'}]}));
+  steps.push(Object.assign(blank(),sceneOf(cl(root)),{code:cs,line:[1],pat:first,roles:{[A.k]:'A',[B.k]:'B',[C.k]:'C'},title:'Undo. Now the right way: rotate at B first.',
+    text:`The test is undone. The right way: first rotate at B = ${B.k} so that C = ${C.k} (the middle key) moves up into B's spot. Then the path is a straight line and one more rotation at A puts C on top.`,
+    notes:[{k:C.k,text:`C = ${C.k}: the middle key\nhas to end on top`,col:'#7a1fa2'}]}));
+  rows.push([B.k,first,'','','',`1st rotation at B: ${C.k} up, ${B.k} down`]);
+  single(B,first,{[A.k]:'A',[B.k]:'B',[C.k]:'C'},`balance${cs}(${A.k}) step 1`);
+  steps.push(Object.assign(blank(),sceneOf(cl(root)),{code:cs,line:[1],pat:second,roles:{[A.k]:'A',[B.k]:'B',[C.k]:'C'},title:`Now it's a straight line → one more rotation at A`,
+    text:`After the first rotation, A → C → B is a straight line (${L?'left, left':'right, right'}). That is exactly the ${second} case, so we finish with balance${second}(${A.k}).`,
+    notes:[{k:C.k,text:`C = ${C.k} is now\nA's ${L?'left':'right'} child`,col:'#7a1fa2'},{k:A.k,text:`still BF = ${sg(BF(A))}`,col:'#c00'}]}));
+  rows.push([A.k,second,'','','',`2nd rotation at A: ${C.k} up, ${A.k} down`]);
+  return single(A,second,{[A.k]:'A',[B.k]:'B',[C.k]:'C'},`balance${cs}(${A.k}) step 2`);
+}
+
+function decide(A){phase=3;
+  const b=BF(A),L=b<0,B=L?A.l:A.r,bb=BF(B);
+  const cs=L?(bb<1?'LL':'LR'):(bb>-1?'RR':'RL');
+  const rule=L?(bb<1?`BF(B) = ${sg(bb)} < 1: B is not right-heavy`:`BF(B) = ${sg(bb)}: B is right-heavy`):(bb>-1?`BF(B) = ${sg(bb)} > −1: B is not left-heavy`:`BF(B) = ${sg(bb)}: B is left-heavy`);
+  rows.push([B.k,'B?',H(B.l),H(B.r),sg(bb),`${rule} → ${cs}`]);
+  const prev=steps[steps.length-1];if(rec&&prev)prev.quiz={q:`${A.k} is out of balance. Which case is it?`,opts:['LL','RR','LR','RL'],ans:['LL','RR','LR','RL'].indexOf(cs),why:`${A.k} is ${L?'left':'right'}-heavy (first letter ${cs[0]}), and B = ${B.k} leans ${bb===0?'neither way, which counts as the same way':(cs[0]===cs[1]?'the same way':'the other way')} (second letter ${cs[1]}).`};
+  snap({line:L?[6,7]:[9,10],caseHi:cs,roles:{[A.k]:'A',[B.k]:'B'},mini:mini(B),title:`B = ${B.k} leans ${bb>0?'right':bb<0?'left':'neither way'} → ${cs} case (${cs[0]==='L'?'left':'right'}, then ${cs[1]==='L'?'left':'right'}: ${cs[0]===cs[1]?'straight line, 1 rotation':'zig-zag, 2 rotations'})`,
+    text:`A = ${A.k} is ${L?'left':'right'}-imbalanced (BF ${sg(b)}), so B is A's ${L?'left':'right'} child, ${B.k}. The case is decided by B's BF: h(right) − h(left) = ${H(B.r)} − (${H(B.l)}) = ${sg(bb)}. ${rule}, so this is the ${cs} case${cs[0]===cs[1]?'':`. B leans the opposite way from A, which makes a zig-zag. Pulling B up would not fix it (we will see why in a moment)`}.`,
+    notes:[{k:B.k,text:`B: BF = ${sg(bb)}\n${rule.split(': ')[1]||''}\n→ ${cs}`,col:RC.B}]});
+  if(rec&&cs[0]!==cs[1])steps[steps.length-1].quiz={q:`Would ONE rotation at ${A.k} (pulling ${B.k} up) fix this?`,opts:['yes','no'],ans:1,why:'In a zig-zag, the tall part sits in the middle, and a single rotation never moves the middle part up. The next steps show it failing.'};
+  return balance(A,cs);
+}
+function fix(n){let rots=0;
+  while(n){phase=2;up(n);const hl=H(n.l),hr=H(n.r),b=hr-hl,bad=Math.abs(b)>1;
+    rows.push([n.k,'check',hl,hr,sg(b),bad?`${b<0?'left':'right'}-imbalanced → this is A`:(n.p?'ok, go up':'ok, root reached')]);
+    snap({line:[2,3,4,...(bad?[b<0?5:8]:[])],roles:{[n.k]:bad?'A':'cur'},mini:mini(n),title:bad?`${n.k}: BF = ${sg(b)} ✗ unbalanced → fix it here`:`${n.k}: BF = ${sg(b)} ✓ ok, go up`,
+      text:`updateHeight(${n.k}): its children have heights ${hl} (left) and ${hr} (right)${n.l&&n.r?'':' (an empty side counts as −1)'}, so height = 1 + max = ${n.h}. BF = h(right) − h(left) = ${hr} − (${hl}) = ${sg(b)}. ${bad?`That is ${b<0?'−2: left-imbalanced':'+2: right-imbalanced'}, so ${n.k} is out of balance. We call it A and fix it right here.`:`That is allowed (−1, 0 or +1). ${n.p?`Go up to ${n.p.k}.`:`${n.k} is the root, so we stop.`}`}`,
+      notes:[{k:n.k,text:`h = ${n.h}\nBF = ${hr} − (${hl}) = ${sg(b)}\n${bad?(b<0?'LEFT-imbalanced!':'RIGHT-imbalanced!'):'OK'}`,col:bad?'#c00':'#0a66c2'}]});
+    if(bad){n=decide(n);rots++}n=n.p}
+  phase=4;snap({line:[],title:rots?'Done: the tree is an AVL tree again':'Done: no rotation needed',text:rots?`We walked all the way up. Every node has BF −1, 0 or +1.${op==='insert'?' (After an insert there is at most one rotation, because a rotation shrinks the subtree back to its old height.)':' (After a remove, there can be more than one rotation on the way up.)'}`:'Every node on the way up had BF −1, 0 or +1, so the tree is still an AVL tree.',
+    notes:root?[{k:root.k,text:'all BFs in {−1, 0, +1} ✓',col:'#070'}]:[]});
+}
+function ins(k){
+  op='insert';rows=[];phase=1;opLabel=`Inserting ${k}`;
+  if(find(k)){snap({line:[0],title:`${k} is already in the tree`,text:'Keys are stored once, so nothing changes.',notes:[{k,text:'already here'}]});return}
+  const nn={k,l:null,r:null,p:null,h:0};
+  if(!root){root=nn;snap({line:[1],title:`add(${k})`,text:`The tree was empty, so ${k} becomes the root (a leaf, height 0).`,roles:{[k]:'new'},notes:[{k,text:'new root'}]});return}
+  let c=root;const why=[],path=[],i0=steps.length,shortV=$('#short').checked;
+  if(!shortV){const L0=k<root.k;snap({line:[1],roles:{[root.k]:'cur'},float:{k,at:root.k,mode:'cmp',sym:'?'},title:`Insert ${k}: start at the root (${root.k})`,text:`Every insert starts at the root and walks down, comparing at each node: smaller → left, bigger → right.`,notes:[{k:root.k,text:`${k} vs ${root.k}?`,col:'#0a66c2'}],
+    quiz:{q:`${k} vs ${root.k}: which way does ${k} go?`,opts:['left','right'],ans:L0?0:1,why:`${k} ${L0?'<':'>'} ${root.k}, and in a BST smaller keys go left, bigger keys go right.`}})}
+  for(;;){path.push(c.k);const L=k<c.k,ch=L?c.l:c.r,d=L?'left':'right',sym=L?'<':'>';why.push(`${k}${sym}${c.k}`);
+    rows.push([c.k,'compare','','','',`${k} ${sym} ${c.k} → go ${d}`]);
+    if(shortV){if(ch){c=ch;continue}if(L)c.l=nn;else c.r=nn;break}
+    snap({line:[1],roles:{[c.k]:'cur'},float:{k,at:c.k,mode:'cmp',sym},title:`${k} ${sym} ${c.k} → go ${d}`,text:`We are at ${c.k}. Compare: is ${k} smaller or bigger than ${c.k}? ${k} ${sym} ${c.k}, so ${k} must go into ${c.k}'s ${d} subtree (in a BST, smaller keys go left, bigger keys go right).`,
+      notes:[{k:c.k,text:`${k} ${sym} ${c.k}\n→ go ${d.toUpperCase()}`,col:'#0a66c2'}]});
+    if(ch){snap({line:[1],roles:{[c.k]:'cur'},float:{k,at:c.k,mode:'move',to:ch.k,L},hlEdge:[c.k,ch.k],title:`Move ${d} to ${ch.k}`,text:`${c.k}'s ${d} child is ${ch.k}, so we move down to ${ch.k} and compare again.`,notes:[{k:ch.k,text:`next: compare\nwith ${ch.k}`,col:'#0a66c2'}]});c=ch;continue}
+    snap({line:[1],roles:{[c.k]:'cur'},float:{k,at:c.k,mode:'empty',L},title:`No ${d} child here → ${k} goes here`,text:`${c.k}.${d} is null: an empty spot. This is where ${k} goes.`,notes:[{k:c.k,text:`${c.k}.${d} = null\n→ put ${k} here`,col:'#070'}]});
+    if(L)c.l=nn;else c.r=nn;break}
+  nn.p=c;
+  rows.push([k,'add','','','',why.join(', ')+' → new leaf']);
+  snap({line:[1],roles:{[k]:'new'},landed:shortV?null:k,title:shortV?`${k} walks down (${why.join(', ')}) and becomes a leaf`:`${k} added as a leaf. Now check balance going up.`,text:`${k} is now a leaf under ${c.k}, with height 0. Some heights on the path above it may have grown, so we go back up to the root, update each height, and check each BF one by one.`,
+    notes:[{k,text:'new leaf\nh = 0',col:'#070'},{k:c.k,text:'go back up\nfrom here ↑'}]});
+  const leafStep=steps[steps.length-1];
+  fix(c);
+  if(rec&&leafStep){const anc=[...path].reverse();const bad=steps.slice(i0).find(x=>/✗ unbalanced/.test(x.title));const badK=bad?+bad.title.split(':')[0]:null;
+    const opts=[...anc.slice(0,4).map(String),'none: still balanced'];const ans=badK==null?opts.length-1:opts.indexOf(String(badK));
+    if(ans>=0)leafStep.quiz={q:`Walking back up from ${k}, which node is the FIRST one out of balance?`,opts,ans,why:badK==null?'Every node on the way up still has BF −1, 0 or +1.':`${badK} is the lowest node whose two sides now differ by 2.`}}
+}
+function del(k){
+  op='delete';rows=[];phase=1;opLabel=`Removing ${k}`;
+  let n=root;while(n&&n.k!==k)n=k<n.k?n.l:n.r;
+  if(!n){snap({line:[1],title:`${k} is not in the tree`,text:'Nothing to remove.'});return}
+  let start;
+  if(n.l&&n.r){let s=n.r;while(s.l)s=s.l;
+    snap({line:[1],title:`remove(${k}): two children`,text:`${k} has two children, so we use the successor rule: the successor ${s.k} (go right once, then left as far as possible) takes ${k}'s place, and ${s.k}'s old node is removed.`,roles:{[k]:'del',[s.k]:'succ'},notes:[{k,text:'remove me\n(2 children)',col:'#c00'},{k:s.k,text:'successor =\nsmallest in right subtree',col:'#070'}]});
+    rows.push([k,'remove','','','',`2 children → successor ${s.k}`]);
+    const sk=s.k;start=s.p===n?n:s.p;repl(s,s.r);n.k=sk;
+    snap({line:[1],title:`${sk} takes ${k}'s place`,text:`Now go back up from where ${sk} used to be, updating heights and checking each BF.`,roles:{[sk]:'succ'},notes:[{k:sk,text:`${sk} replaced ${k}`}]});
+  }else{const c=n.l||n.r;start=n.p;
+    snap({line:[1],title:`remove(${k})`,text:`${k} has ${c?`one child (${c.k}), which takes its place`:'no children, so it is simply removed'}.`,roles:{[k]:'del'},notes:[{k,text:c?`remove me\n${c.k} moves up`:'remove me (leaf)',col:'#c00'}]});
+    rows.push([k,'remove','','','',c?`1 child → ${c.k} moves up`:'leaf → just remove']);
+    repl(n,c);
+    snap({line:[1],title:`${k} removed`,text:`Now go back up to the root, updating each height and checking each BF. Removing a node can make an ancestor too tall on the other side.`,notes:start?[{k:start.k,text:'go back up\nfrom here ↑'}]:[]})}
+  fix(start);
+}
+function find(k){let n=root;while(n&&n.k!==k)n=k<n.k?n.l:n.r;return n}
+function build(a){root=null;rec=false;a.forEach(ins);rec=true;steps=[];rows=[]}
+function example(v){
+  const P={LL:[[50,30,70,20,40,80,10,25,45],5],RR:[[50,30,70,20,60,80,55,75,90],95],LR:[[50,30,70,20,40,80,10,35,45],33],RL:[[50,30,70,20,60,80,55,65,90],67],SL:[[55,30,78,26,42,63,97,20,28,35,58,70],72],S28:[[55,30,78,20,42,63,97,26,35,58,70],28]};
+  if(P[v]){build(P[v][0]);$('#key').value=P[v][1];ins(P[v][1])}
+  else if(v==='DL'){build([30,20,40,10,25,50,5]);$('#key').value=50;del(50)}
+  else if(v==='DS'){build([50,30,70,20,40,60,80]);$('#key').value=50;del(50)}
+  start();setTimeout(suggest,0);
+}
+
+/* ---------- drawing ---------- */
+let shown={},shownF=null,anim=0;
+function qmid(A,B,bend){const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;const s=[A.x+ux*(RAD+2),A.y+uy*(RAD+2)],e=[B.x-ux*(RAD+5),B.y-uy*(RAD+5)];const mx=(s[0]+e[0])/2-uy*bend,my=(s[1]+e[1])/2+ux*bend;return{s,e,mx,my,px:.25*s[0]+.5*mx+.25*e[0],py:.25*s[1]+.5*my+.25*e[1]}}
+function curve(A,B,bend,cls,mk){const q=qmid(A,B,bend);return`<path class="${cls}" d="M${q.s[0]} ${q.s[1]}Q${q.mx} ${q.my} ${q.e[0]} ${q.e[1]}" marker-end="url(#${mk})"/>`}
+function wrap(t,n=24){const out=[];for(const para of t.split('\n')){let line='';for(const w of para.split(' ')){if(line&&(line+' '+w).length>n){out.push(line);line=w}else line=line?line+' '+w:w}out.push(line)}return out}
+const hit=(a,b,p=6)=>a.x<b.x+b.w+p&&b.x<a.x+a.w+p&&a.y<b.y+b.h+p&&b.y<a.y+a.h+p;
+function edgePt(b,px,py){const cx=b.x+b.w/2,cy=b.y+b.h/2,dx=px-cx,dy=py-cy;const t=Math.min(Math.abs(b.w/2/(dx||1e-9)),Math.abs(b.h/2/(dy||1e-9)));return[cx+dx*t,cy+dy*t]}
+function callouts(list,obst,VH){
+  let o='';const placed=[];
+  for(const n of list){
+    const tg=n.box,lines=wrap(n.text),bw=Math.max(...lines.map(l=>l.length))*7.7+14,bh=lines.length*15+8,cx=tg.x+tg.w/2,cy=tg.y+tg.h/2;
+    const dirs=cx<VW/2?['l','ul','dl','u','d','r','ur','dr']:['r','ur','dr','u','d','l','ul','dl'];
+    let best=null,fb=null;
+    for(const d of[30,60,100,150])for(const dir of dirs){
+      let x=dir.includes('l')?tg.x-d-bw:dir.includes('r')?tg.x+tg.w+d:cx-bw/2;
+      let y=dir.startsWith('u')?tg.y-d*.6-bh:dir.startsWith('d')?tg.y+tg.h+d*.6:cy-bh/2;
+      x=Math.max(2,Math.min(VW-bw-2,x));y=Math.max(2,Math.min(VH-bh-2,y));
+      const b={x,y,w:bw,h:bh};if(hit(b,tg,2))continue;
+      if(!obst.some(q=>hit(b,q,3))&&!placed.some(q=>hit(b,q))){best=b;break}
+      if(!fb&&!placed.some(q=>hit(b,q)))fb=b;
+    }
+    best=best||fb;if(!best)continue;placed.push(best);
+    const col=n.col||'#111',[ax,ay]=edgePt(best,cx,cy),[bx,by]=edgePt({x:tg.x-3,y:tg.y-3,w:tg.w+6,h:tg.h+6},ax,ay);
+    o+=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="1.4" marker-end="url(#mn)"/><rect x="${best.x}" y="${best.y}" width="${best.w}" height="${best.h}" fill="#fffef0" stroke="${col}" stroke-width="1.2"/>`;
+    o+=lines.map((l,i)=>`<text class="nt" fill="${col}" x="${best.x+7}" y="${best.y+16+i*15}">${l}</text>`).join('');
+  }
+  return o;
+}
+function hulls(s,pos){
+  let o='';const obst=[];
+  for(const t of s.subs){const[fill,stroke]=TC[t.name];
+    if(t.keys.length){const ps=t.keys.map(k=>pos[k]).filter(Boolean);if(!ps.length)continue;const r=pos[t.root];
+      const x0=Math.min(...ps.map(p=>p.x))-RAD-9,x1=Math.max(...ps.map(p=>p.x))+RAD+9,y1=Math.max(...ps.map(p=>p.y))+RAD+12,ay=r.y-RAD-12;
+      o+=`<path d="M${r.x} ${ay}L${x1} ${y1}L${x0} ${y1}Z" fill="${fill}" stroke="${stroke}" stroke-width="1.2" opacity=".9"/><text class="hl" fill="${stroke}" x="${(x0+x1)/2}" y="${y1+15}">${t.name} h=${s.hgt[t.root]}</text>`;
+      obst.push({x:x0,y:ay,w:x1-x0,h:y1-ay+18})}
+    else{const a=pos[t.anchor.k];if(!a)continue;const x=a.x+(t.anchor.side==='l'?-GX*.55:GX*.55),y=a.y+GY*.55;
+      o+=`<path d="M${x} ${y}L${x+13} ${y+24}L${x-13} ${y+24}Z" fill="${fill}" stroke="${stroke}" stroke-dasharray="3 2"/><text class="hl" fill="${stroke}" x="${x}" y="${y+40}">${t.name}=∅ h=−1</text>`;
+      obst.push({x:x-16,y,w:32,h:44})}}
+  return{o,obst};
+}
+function frame(s,pos,final,VH,fp,el){
+  let o=`<defs><marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0L10 5L0 10z" fill="#070"/></marker><marker id="mk" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" fill="#888"/></marker><marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+  if(s.empty)o+=`<text class="empty" x="${VW/2}" y="110">Empty tree. Insert a key to start.</text>`;
+  if(s.hypo)o+=`<rect x="6" y="6" width="${VW-12}" height="${VH-12}" fill="#fff6f6" stroke="#c00" stroke-width="2" stroke-dasharray="8 6"/><text x="16" y="30" style="font:bold 15px Consolas,monospace;fill:#c00">WHAT-IF: wrong single rotation (not really done)</text>`;
+  const hu=hulls(s,pos);o+=hu.o;
+  let top='';
+  if(final&&s.trail)for(const k in s.trail){const A=s.trail[k],B=pos[k];if(!B||Math.hypot(A.x-B.x,A.y-B.y)<3)continue;o+=`<circle class="ghost" cx="${A.x}" cy="${A.y}" r="${RAD}"/>`;if(s.roles[k])top+=curve(A,B,24,'tr','mk')}
+  for(const key in s.kids){const c=s.kids[key];if(c==null)continue;const a=+key.split('|')[0],A=pos[a],B=pos[c];if(!A||!B)continue;
+    if(s.newE.includes(a+'>'+c))top+=curve(A,B,24,'nw','mg');
+    else{const hl=s.hlEdge&&s.hlEdge[0]===a&&s.hlEdge[1]===c;o+=`<line class="edge" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"${hl?' style="stroke:#0a66c2;stroke-width:4"':''}/>`}}
+  for(const[a,b]of s.cutE){const A=pos[a],B=pos[b];if(A&&B)o+=`<line class="cut" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/><text class="x" x="${(A.x+B.x)/2}" y="${(A.y+B.y)/2}">✕</text>`}
+  const obst=[...hu.obst];
+  for(const k in s.pos){const p=pos[k],b=s.bf[k],r=s.roles[k]||'',c=RC[r];
+    obst.push({x:p.x-RAD-22,y:p.y-RAD-6,w:2*RAD+46,h:2*RAD+10});
+    const st=c?` style="stroke:${c};stroke-width:3.2${r==='new'||r==='succ'?';fill:#efe':''}${r==='del'?';stroke-dasharray:5 4':''}"`:'';
+    const tag='ABC'.includes(r)&&r?`<text class="tag" fill="${c}" x="${p.x}" y="${p.y-RAD-7}" text-anchor="middle">${r}</text>`:'';
+    o+=`<g class="nd" opacity="${p.o}"><circle cx="${p.x}" cy="${p.y}" r="${RAD}"${st}/><text class="k" x="${p.x}" y="${p.y}">${k}</text><text class="hgt" x="${p.x-RAD-3}" y="${p.y-RAD+5}" text-anchor="end">${s.hgt[k]}</text><text class="bf${Math.abs(b)>1?' bad':''}" x="${p.x+RAD+3}" y="${p.y-RAD+5}">${sg(b)}</text>${tag}</g>`;
+    if(final&&s.mini[k])top+=`<text class="mini" x="${p.x}" y="${p.y+RAD+15}">${s.mini[k]}</text>`}
+  if(fp&&s.float){const c=pos[s.float.at],cmp=s.float.mode==='cmp'&&final;top+=`<g opacity="${fp.o}">${cmp?`<line x1="${fp.x+RAD}" y1="${fp.y}" x2="${c.x-RAD-2}" y2="${c.y}" stroke="#0a66c2" stroke-width="1.6"/><text x="${(fp.x+c.x)/2}" y="${fp.y-6}" text-anchor="middle" style="font:bold 15px Consolas,monospace;fill:#0a66c2;paint-order:stroke;stroke:#fff;stroke-width:4px">${s.float.sym}</text>`:''}<circle cx="${fp.x}" cy="${fp.y}" r="${RAD}" fill="#eaf2ff" stroke="#0a66c2" stroke-width="2.2" stroke-dasharray="5 3"/><text x="${fp.x}" y="${fp.y}" text-anchor="middle" dominant-baseline="central" style="font:bold 15px Consolas,'Liberation Mono',monospace;fill:#0a66c2">${s.float.k}</text></g>`;obst.push({x:fp.x-RAD-4,y:fp.y-RAD-4,w:2*RAD+8,h:2*RAD+8})}
+  if(final&&s.notes.length){
+    const list=s.notes.slice(0,2).map(n=>{let box;
+      if(n.e&&pos[n.e[0]]&&pos[n.e[1]]){const q=qmid(pos[n.e[0]],pos[n.e[1]],24);box={x:q.px-5,y:q.py-5,w:10,h:10}}
+      else if(n.k!==undefined&&pos[n.k])box={x:pos[n.k].x-RAD,y:pos[n.k].y-RAD,w:2*RAD,h:2*RAD};
+      return box?{...n,box}:null}).filter(Boolean);
+    top+=callouts(list,obst,VH)}
+  (el||svg).innerHTML=o+top;
+}
+/* general pattern diagram */
+const PAT={LL:['A(B(T3,T2),T1)','B(T3,A(T2,T1))'],RR:['A(T1,B(T2,T3))','B(A(T1,T2),T3)'],LR:['A(B(T1,C(T2,T3)),T4)','C(B(T1,T2),A(T3,T4))'],RL:['A(T1,B(C(T2,T3),T4))','C(A(T1,T2),B(T3,T4))']};
+/* heights written the way the course notes write them: symbolic, relative to h */
+const SNG={bef:{A:'h+3',B:'h+2',T3:'h+1',T2:'h',T1:'h'},aft:{B:'h+2',A:'h+1',T3:'h+1',T2:'h',T1:'h'}},
+      DBL={bef:{A:'h+3',B:'h+2',C:'h+1',T1:'h',T2:'h\u22121',T3:'h\u22121',T4:'h'},
+           aft:{C:'h+2',B:'h+1',A:'h+1',T1:'h',T2:'h\u22121',T3:'h\u22121',T4:'h'}};
+const PATH={LL:SNG,RR:SNG,LR:DBL,RL:DBL};
+const PATBF={LL:{A:'BF(\u22122)',B:'BF(0,\u22121)'},RR:{A:'BF(+2)',B:'BF(0,+1)'},
+             LR:{A:'BF(\u22122)',B:'BF(+1)'},RL:{A:'BF(+2)',B:'BF(\u22121)'}};
+function parse(s){let i=0;function n(){let id='';while(i<s.length&&/[A-Z0-9]/.test(s[i]))id+=s[i++];if(s[i]==='('){i++;const l=n();i++;const r=n();i++;return{id,l,r}}return{id}}return n()}
+function drawPat(cs,hi,el,tel){el=el||pat;if(tel===undefined)tel=$('#patT');const T=t=>{if(tel)tel.textContent=t};
+  if(!cs){
+    T(hi?`Path A → B → C: ${hi} shape`:'The 4 possible shapes');
+    const SH={LL:[[78,24],[50,64],[22,104]],RR:[[42,24],[70,64],[98,104]],LR:[[80,24],[42,64],[80,104]],RL:[[40,24],[78,64],[40,104]]};
+    let o='';['LL','RR','LR','RL'].forEach((k,i)=>{const ox=(i%2)*125,oy=Math.floor(i/2)*175+8,on=k===hi,P=SH[k];
+      o+=`<g transform="translate(${ox},${oy})" opacity="${hi&&!on?0.3:1}">${on?'<rect x="3" y="2" width="119" height="168" fill="#fff2a8" stroke="#0a66c2" stroke-width="2"/>':''}`;
+      o+=`<line x1="${P[0][0]}" y1="${P[0][1]}" x2="${P[1][0]}" y2="${P[1][1]}" stroke="#555" stroke-width="2"/><line x1="${P[1][0]}" y1="${P[1][1]}" x2="${P[2][0]}" y2="${P[2][1]}" stroke="#555" stroke-width="2"/>`;
+      ['A','B','C'].forEach((n,j)=>{o+=`<circle cx="${P[j][0]}" cy="${P[j][1]}" r="12" fill="#fff" stroke="${RC[n]}" stroke-width="2.2"/><text class="hl" x="${P[j][0]}" y="${P[j][1]+5}" fill="${RC[n]}">${n}</text>`});
+      o+=`<text class="hl" x="62" y="136" fill="#111">${k}</text><text x="62" y="154" text-anchor="middle" class="nt" fill="#555">${k[0]===k[1]?'1 rotation':'2 rotations'}</text></g>`});
+    o+=`<text x="125" y="372" text-anchor="middle" class="nt" fill="#555">${hi?'':'A = unbalanced node,'}</text><text x="125" y="388" text-anchor="middle" class="nt" fill="#555">${hi?'':'B, C = the next two nodes'}</text><text x="125" y="404" text-anchor="middle" class="nt" fill="#555">${hi?'':'on its taller side'}</text>`;
+    el.innerHTML=o;return}
+  T(`General pattern: ${cs} rotation`);
+  let o=`<defs><marker id="pm-${el.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a1fa2"/></marker></defs>`;
+  const one=(spec,y0,label,HT,BFL)=>{const t=parse(spec),pos=[];let i=0;(function g(n,d){if(n.l)g(n.l,d+1);pos.push({n,i:i++,d});if(n.r)g(n.r,d+1)})(t,0);
+    const dx=230/(i),P={};pos.forEach(q=>P[q.n.id]={x:12+dx/2+q.i*dx,y:y0+q.d*42});
+    let s=`<text x="6" y="${y0-18}" class="nt" fill="#555">${label}</text>`;
+    (function e(n){for(const c of[n.l,n.r])if(c){s+=`<line x1="${P[n.id].x}" y1="${P[n.id].y}" x2="${P[c.id].x}" y2="${P[c.id].y-(c.id[0]==='T'?6:0)}" stroke="#777"/>`;e(c)}})(t);
+    for(const q of pos){const{x,y}=P[q.n.id],id=q.n.id;
+      if(id[0]==='T'){const[f,st]=TC[id];s+=`<path d="M${x} ${y-8}L${x+17} ${y+28}L${x-17} ${y+28}Z" fill="${f}" stroke="${st}"/><text class="hl" x="${x}" y="${y+22}" fill="${st}" style="font-size:12px">${id}</text>`;
+        if(HT&&HT[id])s+=`<text class="ht2" x="${x}" y="${y+40}">${HT[id]}</text>`}
+      else{s+=`<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="${RC[id]}" stroke-width="2.4"/><text class="hl" x="${x}" y="${y+5}" fill="${RC[id]}">${id}</text>`;
+        if(HT&&HT[id])s+=`<text class="ht2" x="${x}" y="${y-17}">${HT[id]}</text>`;
+        if(BFL&&BFL[id])s+=`<text class="bf2" x="${x+16}" y="${y+4}">${BFL[id]}</text>`}}
+    return s};
+  o+=one(PAT[cs][0],46,'before',PATH[cs]&&PATH[cs].bef,PATBF[cs]);
+  o+=`<path d="M200 165 Q235 205 200 245" fill="none" stroke="#7a1fa2" stroke-width="2" marker-end="url(#pm-${el.id})"/><text x="160" y="210" class="hl" fill="#7a1fa2">${cs}</text>`;
+  o+=one(PAT[cs][1],291,'after',PATH[cs]&&PATH[cs].aft,null);
+  o+=`<text x="125" y="432" text-anchor="middle" class="ht2">subtree goes h+3 \u2192 h+2: back to its height before the insert</text>`;
+  el.innerHTML=o;
+}
+function render(){
+  const s=steps[cur];VW=opVW;const VH=opVH;
+  svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+  if((s.vw||760)!==VW){const dx=(VW-(s.vw||760))/2,np={};for(const k in s.pos)np[k]={x:s.pos[k].x+dx,y:s.pos[k].y};s.pos=np;s.vw=VW;if(s.fpos)s.fpos={x:s.fpos.x+dx,y:s.fpos.y}}
+  const from={...shown},fF=shownF,t0=performance.now(),D=matchMedia('(prefers-reduced-motion: reduce)').matches||!s.trail?0:700;
+  if(s.landed!=null&&fF&&!from[s.landed])from[s.landed]=fF;
+  cancelAnimationFrame(anim);
+  const tick=now=>{const t=D?Math.min(1,(now-t0)/D):1,e=t<.5?2*t*t:1-(-2*t+2)**2/2,pos={};
+    for(const k in s.pos){const a=from[k],b=s.pos[k];pos[k]=a?{x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,o:1}:{x:b.x,y:b.y,o:1}}
+    const fp=s.fpos?{...s.fpos,o:1}:null;
+    frame(s,pos,t>=1,VH,fp);if(t<1)anim=requestAnimationFrame(tick);else{shown=s.pos;shownF=s.fpos}};
+  anim=requestAnimationFrame(tick);
+  drawPat(s.pat,s.caseHi);
+  keepInView(s,VW,VH);
+  const PH=s.opKind==='delete'?['Remove the key','Check balance going up','Fix with a rotation','Done']:['Find the spot','Check balance going up','Fix with a rotation','Done'];
+  $('#opname').textContent=s.opLabel||'Empty tree';
+  $('#phases').innerHTML=s.opLabel?PH.map((t,i)=>`<li class="${i+1<s.phase?'done':i+1===s.phase?'now':''}">${i+1<s.phase?'✓':i+1} ${t}</li>`).join(''):'';
+  /* walk the actual child pointers, not the drawn positions, so this is a real check */
+  const ioWalk=st=>{const ch=st.kids,keys=Object.keys(st.pos).map(Number);
+    const kid=new Set();for(const q in ch)if(ch[q]!=null)kid.add(ch[q]);
+    const root=keys.find(k=>!kid.has(k));if(root===undefined)return null;
+    const out=[],seen=new Set();let bail=false;
+    (function g(n){if(n==null||bail)return;if(seen.has(n)){bail=true;return}seen.add(n);
+      g(ch[n+'|l']);out.push(n);g(ch[n+'|r'])})(root);
+    return(!bail&&out.length===keys.length)?out:null};
+  const io=ioWalk(s),pv=cur>0?ioWalk(steps[cur-1]):null;
+  $('#inord').hidden=!!s.empty;
+  if(!s.empty){
+    if(!io)$('#inord').innerHTML=`<span class="lb">in\u2011order</span>`
+      +`<span class="vd ch">links are mid\u2011rewire \u2014 checked again once they settle</span>`;
+    else{
+      const sorted=io.every((k,i)=>!i||io[i-1]<k);
+      const add=pv?io.filter(k=>!pv.includes(k)):[],gone=pv?pv.filter(k=>!io.includes(k)):[],
+        mv=pv&&!add.length&&!gone.length&&io.some(k=>steps[cur-1].pos[k]&&Math.abs(s.pos[k].y-steps[cur-1].pos[k].y)>1);
+      const vd=!sorted?'\u2717 ORDER BROKEN'
+        :!pv?'sorted \u2713'
+        :add.length?`${add.join(', ')} joined \u2014 still sorted \u2713`
+        :gone.length?`${gone.join(', ')} removed \u2014 still sorted \u2713`
+        :mv?'same order, new shape \u2713':'unchanged \u2713';
+      $('#inord').innerHTML=`<span class="lb">in\u2011order</span>`
+        +`<ol>${io.map(k=>`<li class="${add.includes(k)?'add':''}">${k}</li>`).join('')}</ol>`
+        +`<span class="vd${!sorted?' no':(add.length||gone.length?' ch':'')}">${vd}</span>`}}
+  $('#title').textContent=s.title;$('#text').textContent=s.text;$('#text').hidden=!explain||!s.text;$('#bWhy').hidden=!s.text;$('#bWhy').textContent=explain?'Hide ▾':'Explain ▸';$('#bWhy').setAttribute('aria-expanded',explain);
+  $('#codeTitle').textContent=s.codeHead?`Pseudocode: ${s.codeHead}`:(CODE[s.code]===ADD||s.code==='delete'?'Pseudocode':`Pseudocode: balance${s.code}`);
+  $('#code').innerHTML=CODE[s.code].map((l,i)=>`<div class="${s.line.includes(i)?'on':''}">${l}</div>`).join('');
+  const R=s.rows||[];$('#trace').innerHTML='<tr><th>#</th><th>node</th><th>what</th><th>h(L)</th><th>h(R)</th><th>BF</th><th>result</th></tr>'+(s.tN?R.slice(0,s.tN).map((r,i)=>`<tr class="${i===s.tN-1?'now':''}"><td>${i+1}</td>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="7">(no rows yet)</td></tr>');
+  const q=s.quiz,qa=answered[cur],qz=$('#qz').checked;
+  if(qz&&q&&(quizOpen||qa!==undefined)){
+    const fb=qa===undefined?'':(qa===q.ans?`<span class="ok">✓ Right.</span> ${q.why}`:`<span class="no">✗ Not quite: it's "${q.opts[q.ans]}".</span> ${q.why}`);
+    $('#quiz').innerHTML=`<div class="qbox"><b>❓ ${q.q}</b>${q.opts.map((o,i)=>`<button data-a="${i}" class="${qa===undefined?'':i===q.ans?'right':i===qa?'wrong':''}" ${qa!==undefined?'disabled':''}>${o}</button>`).join('')}<div>${fb}${qa!==undefined?' <i>Press Next step ▶ to see it.</i>':''}</div></div>`;
+    $('#quiz').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(+b.dataset.a));
+  }else $('#quiz').innerHTML='';
+  $('#score').textContent=qz&&score[1]?`quiz score: ${score[0]} / ${score[1]}`:'';
+  $('#bNext').textContent=qz&&q&&quizOpen&&qa===undefined?'answer first ↑':'Next step ▶';
+  $('#count').textContent=`Step ${cur+1} of ${steps.length}`;
+  $('#bFirst').disabled=$('#bPrev').disabled=cur===0;$('#bNext').disabled=$('#bLast').disabled=cur===steps.length-1;
+  $('#bPlay').textContent=timer?'pause':'auto-play';
+}
+function keepInView(s,VW,VH){const w=svg.parentElement;
+  if(!w||w.scrollWidth<=w.clientWidth+4)return;
+  const ew=svg.clientWidth,eh=svg.clientHeight,k=Math.min(ew/VW,eh/VH),ox=(ew-VW*k)/2;
+  let fx=s.fpos?s.fpos.x:null;
+  if(fx===null){const R=s.roles||{};
+    for(const want of['cur','new','A','B','C']){const key=Object.keys(R).find(q=>R[q]===want);
+      if(key!==undefined&&s.pos[key]){fx=s.pos[key].x;break}}}
+  if(fx===null)fx=VW/2;
+  const left=Math.max(0,Math.min(w.scrollWidth-w.clientWidth,ox+fx*k-w.clientWidth/2));
+  w.scrollTo({left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+let opVW=760,opVH=470;
+function start(){stop();cur=0;answered={};quizOpen=false;opVW=Math.max(760,...steps.map(x=>x.vw||760));opVH=Math.max(400,...steps.map(x=>TOP+Math.max(x.md,3)*GY+70));shown={};shownF=null;render()}
+function allKeys(){const a=[];(function g(n){if(!n)return;g(n.l);a.push(n.k);g(n.r)})(root);return a}
+function suggest(){const have=allKeys();let k,t=0;do{k=1+Math.floor(Math.random()*99);t++}while(have.includes(k)&&t<500);$('#key').value=k}
+function startPlay(){start();suggest()}
+function go(d,force){const s=steps[cur];if(d>0&&!force&&$('#qz').checked&&s&&s.quiz&&answered[cur]===undefined&&cur<steps.length-1){quizOpen=true;render();return}
+  quizOpen=false;cur=Math.max(0,Math.min(steps.length-1,cur+d));if(cur===steps.length-1)stop();render()}
+function answer(i){const s=steps[cur];if(!s.quiz||answered[cur]!==undefined)return;answered[cur]=i;score[1]++;if(i===s.quiz.ans)score[0]++;render()}
+const durOf=s=>s.float?550:/: OK$/.test(s.title)?750:1700;
+const mult=()=>+($('#spd')?$('#spd').value:1);
+function play(){stop();if(cur>=steps.length-1)cur=0;timer=1;render();sched()}
+function sched(){timer=setTimeout(()=>{if(cur>=steps.length-1){stop();render();return}go(1,true);if(timer)sched()},durOf(steps[cur])*mult())}
+function stop(){if(timer){clearTimeout(timer);timer=null}}
+function count(n){return n?1+count(n.l)+count(n.r):0}
+const val=(del)=>{const el=$('#key');let k=parseInt(el.value,10);
+  if(el.value.trim()===''){const have=allKeys();if(del){if(!have.length)return null;k=have[Math.floor(Math.random()*have.length)]}else{do{k=1+Math.floor(Math.random()*99)}while(have.includes(k))}el.value=k}
+  if(Number.isInteger(k)&&k>=1&&k<=999)return k;el.style.outline='2px solid #c00';setTimeout(()=>el.style.outline='',1500);$('#title').textContent='Pick a key';$('#text').textContent='Type a whole number from 1 to 999 in the Key box.';return null};
+$('#bIns').onclick=()=>{exOn(null);const k=val();if(k===null)return;if(count(root)>=31&&!find(k)){$('#title').textContent='The tree is full';$('#text').textContent='This page keeps at most 31 keys. Remove one, or press Start over.';return}steps=[];ins(k);startPlay()};
+$('#bDel').onclick=()=>{exOn(null);const k=val(true);if(k===null)return;steps=[];del(k);startPlay()};
+$('#key').addEventListener('keydown',e=>{if(e.key==='Enter')$('#bIns').click()});
+const EXD={
+ SL:['LR','<b>add 72:</b> node 78 gets too tall on its <b>left</b>, but the extra height sits on the <b>right</b> of its left child. Path: left, then right, so it is an <b>LR</b> zig-zag. Fix: 2 rotations.'],
+ LL:['LL','<b>LL (Left-Left):</b> a node is too tall on its <b>left</b>, and the extra height is on the <b>left</b> of its left child. The path is a straight line going left. Fix: <b>1 right rotation</b>: the left child moves up, the node moves down to the right.'],
+ RR:['RR','<b>RR (Right-Right):</b> a node is too tall on its <b>right</b>, and the extra height is on the <b>right</b> of its right child. The path is a straight line going right. Fix: <b>1 left rotation</b>: the right child moves up, the node moves down to the left.'],
+ LR:['LR','<b>LR (Left-Right):</b> a node is too tall on its <b>left</b>, but the extra height is on the <b>right</b> of its left child. The path zig-zags. Fix: <b>2 rotations</b>: first rotate the child left (straightens it into LL), then rotate the node right.'],
+ RL:['RL','<b>RL (Right-Left):</b> a node is too tall on its <b>right</b>, but the extra height is on the <b>left</b> of its right child. The path zig-zags. Fix: <b>2 rotations</b>: first rotate the child right (straightens it into RR), then rotate the node left.'],
+ S28:['RR','<b>add 28:</b> node 20 gets too tall on its <b>right</b>, and its right child leans right too: an <b>RR</b> case deep inside the tree. Only that small corner of the tree moves.'],
+ DL:['LL','<b>delete 50:</b> removing a key makes node 30 too tall on its <b>left</b>, and its left child leans left too: an <b>LL</b> case. Deleting can unbalance a tree just like inserting.'],
+ DS:[null,'<b>delete 50 (2 children):</b> its successor (the smallest key on its right) takes its place. Every node stays balanced, so <b>no rotation</b> is needed.']};
+function miniShape(cs){const S={LL:[[44,12],[30,32],[16,52]],RR:[[20,12],[34,32],[48,52]],LR:[[44,12],[22,32],[42,52]],RL:[[20,12],[42,32],[22,52]]}[cs],c=['#c00','#0a4fa8','#7a1fa2'];
+  return`<svg viewBox="0 0 64 64" aria-label="${cs} shape"><line x1="${S[0][0]}" y1="${S[0][1]}" x2="${S[1][0]}" y2="${S[1][1]}" stroke="#555" stroke-width="2"/><line x1="${S[1][0]}" y1="${S[1][1]}" x2="${S[2][0]}" y2="${S[2][1]}" stroke="#555" stroke-width="2"/>${S.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#fff" stroke="${c[i]}" stroke-width="2"/>`).join('')}</svg>`}
+function exOn(v){}
+$('#bClear').onclick=()=>{exOn(null);root=null;steps=[];rows=[];op='insert';phase=1;opLabel='';snap({title:'Empty tree',text:'Type a key and press Insert, or pick an example.'});start()};
+$('#bLast').onclick=()=>{stop();quizOpen=false;cur=steps.length-1;render()};
+$('#qz').onchange=()=>{quizOpen=false;render()};
+$('#short').onchange=()=>{if(curCase&&CASES[curCase].ex){example(CASES[curCase].ex)}};
+$('#bWhy').onclick=()=>{explain=!explain;render()};
+$('#bFirst').onclick=()=>{stop();cur=0;render()};
+$('#bPrev').onclick=()=>{stop();go(-1)};$('#bNext').onclick=()=>{stop();go(1)};
+$('#bPlay').onclick=()=>{timer?(stop(),render()):play()};
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select')||$('#tab-watch').hidden||$('#scr-case').hidden)return;if(e.key==='ArrowRight'){stop();go(1)}if(e.key==='ArrowLeft'){stop();go(-1)}});
+(function hero(){
+  const node=(x,y,k,c)=>`<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="${c||'#111'}" stroke-width="1.6"/><text x="${x}" y="${y+4.5}" text-anchor="middle" style="font:bold 12px Consolas,monospace">${k}</text>`;
+  const ks=[10,20,30,40,50,60,70];let a='',b='';
+  ks.forEach((k,i)=>{const x=24+i*44,y=18+i*19;if(i)a+=`<line x1="${x-44}" y1="${y-19}" x2="${x}" y2="${y}" stroke="#999"/>`;});
+  ks.forEach((k,i)=>{a+=node(24+i*44,18+i*19,k,i===6?'#c00':null)});
+  const T=[[40,170,20],[20,90,62],[60,250,62],[10,50,104],[30,130,104],[50,210,104],[70,290,104]],P={};T.forEach(([k,x,y])=>P[k]=[x,y]);
+  [[40,20],[40,60],[20,10],[20,30],[60,50],[60,70]].forEach(([p,c])=>b+=`<line x1="${P[p][0]}" y1="${P[p][1]}" x2="${P[c][0]}" y2="${P[c][1]}" stroke="#999"/>`);
+  T.forEach(([k,x,y])=>b+=node(x,y,k,k===70?'#070':null));
+  $('#hero').innerHTML=`<figure><svg viewBox="0 0 330 150">${a}</svg><figcaption><b style="color:#c00">Plain BST</b>, keys added in order 10→70: a chain. Finding 70 takes <b>7</b> comparisons.</figcaption></figure><figure><svg viewBox="0 0 340 150">${b}</svg><figcaption><b style="color:#070">AVL tree</b>, same keys, same order: rotations keep it short. Finding 70 takes <b>3</b>.</figcaption></figure>`;
+})();
+/* ---------- screens, cases, puzzle ---------- */
+const CASES={
+ full:{name:'Full example: add 72',ex:'SL',shape:'LR',sub:'Start here: the whole process, from insert to fix.',
+   learn:[['What happens on every insert?','1. Walk down from the root and add the key as a new leaf (normal BST insert).'],['Then?','2. Walk back up toward the root. At each node, update its height and its balance factor (BF = right height − left height).'],['And if a node is off?','3. The first node with BF −2 or +2 is fixed with one of four rotations: LL, RR, LR or RL. In this example it is LR.']],
+   puzzle:null},
+ LL:{name:'LL: Left-Left',ex:'LL',shape:'LL',sub:'straight line · 1 rotation',sig:'BF(A) = <b>−2</b> · B leans left (or 0)',
+   learn:[['When does it happen?','Node A is too tall on its left (BF −2), and its left child B also leans left or is even (BF ≤ 0). The path A → B → C goes left, left: a straight line.'],['How is it fixed?','One right rotation at A: B moves up into A\'s spot, A moves down to be B\'s right child, and B\'s inner subtree T2 moves over to become A\'s left child.'],['Why does it work?','The tall part (T3) moves up one level and T1 moves down one level, so both sides even out. Every key stays in sorted order, because T2\'s keys are between B and A on both sides.'],['Why is it called LL?','The name is the <b>path</b>, not the rotation. From A you step <b>left</b> to B, then <b>left</b> again to C. Note the fix is a single rotation to the <i>right</i> \u2014 so the name cannot be describing the direction you turn. Weiss calls LL and RR the <b>single rotations</b>, LR and RL the <b>double rotations</b>.']],
+   puzzle:{fn:'balanceLL(A)',goal:'Write balanceLL(A). B = A.left is already saved. Put the pointer changes in the right order.',ans:['A.left = B.right','B.right = A','return B'],order:[[0,1],[1,2]],extra:['B.left = A','A.right = B.left'],
+     whyWrong:{'return B':'Hand B back only after both pointers have moved.','B.right = A':'If B.right = A runs first, B\'s old right subtree T2 loses its only parent. It is gone!','B.left = A':'A is bigger than B, so A must be B\'s RIGHT child, not its left.','A.right = B.left':'A keeps its right subtree T1. It is A\'s LEFT side that changes.','return B':'Return B only after both links are fixed.'}}},
+ RR:{name:'RR: Right-Right',ex:'RR',shape:'RR',sub:'straight line · 1 rotation',sig:'BF(A) = <b>+2</b> · B leans right (or 0)',
+   learn:[['When does it happen?','Node A is too tall on its right (BF +2), and its right child B also leans right or is even (BF ≥ 0). The path goes right, right: a straight line.'],['How is it fixed?','One left rotation at A: B moves up, A moves down to be B\'s left child, and B\'s inner subtree T2 moves over to become A\'s right child.'],['Why does it work?','It is the mirror image of LL. The tall part (T3) moves up a level, T1 moves down a level, and the sorted order never changes.'],['Why is it called RR?','The name is the <b>path</b> A \u2192 B \u2192 C: <b>right</b>, then <b>right</b>. The fix is one rotation to the <i>left</i>, which is the opposite word \u2014 another sign the name tracks the shape of the path, not the turn.']],
+   puzzle:{fn:'balanceRR(A)',goal:'Write balanceRR(A). B = A.right is already saved. Put the pointer changes in the right order.',ans:['A.right = B.left','B.left = A','return B'],order:[[0,1],[1,2]],extra:['B.right = A','A.left = B.right'],
+     whyWrong:{'return B':'Hand B back only after both pointers have moved.','B.left = A':'If B.left = A runs first, B\'s old left subtree T2 loses its only parent. It is gone!','B.right = A':'A is smaller than B, so A must be B\'s LEFT child.','A.left = B.right':'A keeps its left subtree T1. It is A\'s RIGHT side that changes.','return B':'Return B only after both links are fixed.'}}},
+ LR:{name:'LR: Left-Right',ex:'LR',shape:'LR',sub:'zig-zag · 2 rotations',sig:'BF(A) = <b>−2</b> · B leans right',
+   learn:[['When does it happen?','Node A is too tall on its left (BF −2), but its left child B leans right (BF +1). The path goes left, then right: a zig-zag. The extra height is in the middle, under C.'],['How is it fixed?','Two rotations. First rotate left at B: C moves up and the path becomes a straight line (an LL shape). Then rotate right at A, like LL. C ends up on top. In <b>Try it</b> you write the same fix as four pointer moves, with no function calls.'],['Why not just one?','One rotation at A would lift B, but the tall middle part would just move to the other side. It would still be unbalanced. You can watch that fail in the walkthrough.'],['Why is it called LR?','The name is the <b>path</b> from A: <b>left</b> to B, then <b>right</b> to C. With the doubles the rotation order happens to read the same way (left at B, then right at A), which is why LR is easy to mix up \u2014 but LL settles it, since LL is fixed by a <i>right</i> rotation. The name is always the path.']],
+   puzzle:{fn:'balanceLR(A)',goal:'Write balanceLR(A) as four pointer moves. B and C are already saved for you.',ans:['A.left = C.right','B.right = C.left','C.right = A','C.left = B'],order:[[0,2],[1,3]],extra:['C.left = A'],
+     whyWrong:{'C.left = A':'Wrong side. Every key under A is <b>bigger</b> than C, so A has to become <b>C.right</b>. C.left is where B goes.','C.right = A':'Too early. <b>A.left</b> still needs C.right\u2019s old value (T3). Move that subtree out before you overwrite C.right.','C.left = B':'Too early. <b>B.right</b> still needs C.left\u2019s old value (T2). Move that subtree out first.'}}},
+ RL:{name:'RL: Right-Left',ex:'RL',shape:'RL',sub:'zig-zag · 2 rotations',sig:'BF(A) = <b>+2</b> · B leans left',
+   learn:[['When does it happen?','Node A is too tall on its right (BF +2), but its right child B leans left (BF −1). The path goes right, then left: a zig-zag.'],['How is it fixed?','Two rotations. First rotate right at B: C moves up and the path becomes a straight line (an RR shape). Then rotate left at A, like RR. C ends up on top. In <b>Try it</b> you write the same fix as four pointer moves, with no function calls.'],['Why not just one?','A single rotation at A would leave the tall middle part in the middle, so the tree would still be unbalanced. Two rotations lift C, the middle key, to the top.'],['Why is it called RL?','The name is the <b>path</b> from A: <b>right</b> to B, then <b>left</b> to C. The two rotations happen to run in that same order \u2014 rotate <b>right</b> at B, then <b>left</b> at A. Only the function names run the other way (<code>balanceLL</code> at B, then <code>balanceRR</code> at A), because each is named for the shape it cures.']],
+   puzzle:{fn:'balanceRL(A)',goal:'Write balanceRL(A) as four pointer moves. B and C are already saved for you.',ans:['A.right = C.left','B.left = C.right','C.left = A','C.right = B'],order:[[0,2],[1,3]],extra:['C.right = A'],
+     whyWrong:{'C.right = A':'Wrong side. Every key under A is <b>smaller</b> than C, so A has to become <b>C.left</b>. C.right is where B goes.','C.left = A':'Too early. <b>A.right</b> still needs C.left\u2019s old value (T2). Move that subtree out before you overwrite C.left.','C.right = B':'Too early. <b>B.left</b> still needs C.right\u2019s old value (T3). Move that subtree out first.'}}},
+ del:{name:'Deleting a key',ex:'DL',shape:'LL',sub:'deleting can unbalance a tree too',
+   learn:[['What is different?','Removing a key can make the other side of a node too tall. The fix uses exactly the same four rotations.'],['The one rule that changes','On an insert you fix the lowest bad node and stop, because that rotation puts the subtree back to its pre-insert height. A delete makes a subtree <b>shorter</b> instead, so fixing one node can leave a node above it unbalanced. You carry on up to the root, and may rotate at every level.'],['How does it go?','Remove the key like in a normal BST (a node with 2 children is replaced by its successor). Then walk up to the root, checking every node.'],['One catch','After an insert, one fix is always enough. After a delete, a rotation can shorten a subtree and unbalance a node higher up, so you keep checking all the way to the root.']],
+   puzzle:null},
+ sandbox:{name:'Sandbox',ex:null,sandbox:true}
+};
+const ORDER=['full','LL','RR','LR','RL','del'];
+let curCase=null,curTab='watch',pz=[];
+$('#cards').innerHTML=ORDER.map(k=>{const c=CASES[k];return`<a class="cardlink" href="#case-${k}">${miniShape(c.shape)}<span><b>${c.name}</b><span>${c.sub}</span>${c.sig?`<span class="sig">${c.sig}</span>`:''}</span></a>`}).join('')+`<a class="cardlink wide" href="#drill"><svg viewBox="0 0 64 64" aria-label="practice"><circle cx="20" cy="18" r="7" fill="#fff" stroke="#c00" stroke-width="2"/><circle cx="34" cy="38" r="7" fill="#fff" stroke="#0a4fa8" stroke-width="2"/><circle cx="20" cy="56" r="7" fill="#fff" stroke="#7a1fa2" stroke-width="2"/><line x1="20" y1="25" x2="34" y2="31" stroke="#555" stroke-width="2"/><line x1="34" y1="45" x2="20" y2="49" stroke="#555" stroke-width="2"/></svg><span><b>Practice: name the case</b><span>a new tree every time, until you do not have to think about it</span></span></a>`+`<a class="cardlink wide" href="#sandbox"><svg viewBox="0 0 64 64"><text x="32" y="40" text-anchor="middle" style="font:bold 22px Consolas,monospace">+</text></svg><span><b>Sandbox</b><span>insert and delete your own keys</span></span></a>`;
+function setTab(t){curTab=t;const c=CASES[curCase];
+  $('#tabs').hidden=c.sandbox||!c.puzzle;
+  document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);b.hidden=c.sandbox||(b.dataset.tab==='try'&&!c.puzzle)});
+  ['watch','try'].forEach(x=>$('#tab-'+x).hidden=x!==t);
+  if(t==='watch'){if(c.ex&&loadedFor!==curCase){example(c.ex);loadedFor=curCase}else render()}
+  if(t==='try')setupPuzzle();
+  scrollTo(0,0)}
+let loadedFor=null;
+const SBLEARN=[['How to use it','Type a key and press <b>Insert</b> or <b>Delete</b>. Then press <b>Next step &#9654;</b> to walk the tree one step at a time.'],
+ ['What to watch','Pink = height (a leaf is 0, an empty subtree is &minus;1). Green = BF = h(right) &minus; h(left).'],
+ ['When it rotates','As soon as some node reaches BF &plusmn;2, the fix steps start and the matching shape below lights up.']];
+function showCase(k){curCase=k;const c=CASES[k];$('#caseTitle').textContent=c.name;
+  $('#crumbCase').textContent=c.sandbox?'Sandbox':c.name.split(':')[0];$('#backLink').parentNode.querySelector('#backLink').hidden=!!c.sandbox;
+  $('#ownctl').hidden=!c.sandbox;
+  document.querySelector('#tab-watch .nexttab').hidden=!c.puzzle;
+  const L=c.sandbox?SBLEARN:c.learn;
+  $('#explainH').textContent=c.sandbox?'How the sandbox works':'The idea';
+  $('#learnText').innerHTML=L.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('');
+  if(c.sandbox){const fresh=loadedFor!=='sandbox';loadedFor='sandbox';if(fresh){root=null;steps=[];rows=[];op='insert';phase=1;opLabel='';snap({title:'Empty tree',text:'Type a key and press Insert.'});start()}setTab('watch');suggest()}
+  else setTab('watch')}
+/* ---------- practice: name the case on a tree you have not seen before ----------
+   Built for transfer: every question is a freshly generated tree, so you cannot
+   pass by remembering the six worked examples. */
+let dTree=null,dBad=null,dCase=null,dAdded=null,dDone=false,dNum=0,dOK=0,dTot=0,dStreak=0,dBest=0;
+let dMode='teach',dStep=0,dTaught=false,dHard=false;
+const dBy={LL:[0,0],RR:[0,0],LR:[0,0],RL:[0,0],none:[0,0]};
+const dh=n=>n?n.h:-1;
+function dIns(n,k){if(!n)return{k,l:null,r:null,h:0};if(k<n.k)n.l=dIns(n.l,k);else if(k>n.k)n.r=dIns(n.r,k);n.h=1+Math.max(dh(n.l),dh(n.r));return n}
+function dBadNode(n){if(!n)return null;return dBadNode(n.l)||dBadNode(n.r)||(Math.abs(dh(n.r)-dh(n.l))>=2?n:null)}
+function dInfo(A){const b=dh(A.r)-dh(A.l),B=b<0?A.l:A.r,bb=dh(B.r)-dh(B.l);
+  const cs=b<0?(bb<1?'LL':'LR'):(bb>-1?'RR':'RL');
+  const C=cs==='LL'?B.l:cs==='RR'?B.r:cs==='LR'?B.r:B.l;
+  return{cs,A,B,C,bfA:b,bfB:bb}}
+const dUp=n=>{n.h=1+Math.max(dh(n.l),dh(n.r))};
+function dRot(A,t){if(t==='LL'){const B=A.l;A.l=B.r;B.r=A;dUp(A);dUp(B);return B}
+  if(t==='RR'){const B=A.r;A.r=B.l;B.l=A;dUp(A);dUp(B);return B}
+  if(t==='LR'){A.l=dRot(A.l,'RR');return dRot(A,'LL')}
+  A.r=dRot(A.r,'LL');return dRot(A,'RR')}
+function dAvlIns(n,k){if(!n)return{k,l:null,r:null,h:0};
+  if(k<n.k)n.l=dAvlIns(n.l,k);else if(k>n.k)n.r=dAvlIns(n.r,k);else return n;
+  dUp(n);const b=dh(n.r)-dh(n.l);
+  if(b<-1)return dRot(n,dh(n.l.r)-dh(n.l.l)<1?'LL':'LR');
+  if(b>1)return dRot(n,dh(n.r.r)-dh(n.r.l)>-1?'RR':'RL');
+  return n}
+function dMake(force){const wantOK=force===undefined?Math.random()<0.3:force;
+  for(let t=0;t<500;t++){
+    const want=4+Math.floor(Math.random()*3);let root=null;const used=[];
+    for(let i=0;i<want;i++){let k;do{k=10+Math.floor(Math.random()*89)}while(used.includes(k));used.push(k);root=dAvlIns(root,k)}
+    let k;do{k=10+Math.floor(Math.random()*89)}while(used.includes(k));
+    const after=dIns(root,k),bad=dBadNode(after);
+    if(wantOK){if(!bad)return{root:after,bad:null,added:k}}
+    else if(bad)return{root:after,bad,added:k}}
+  return null}
+/* lvl 0 = nothing revealed, 1 = A, 2 = A and B, 3 = A, B and C */
+function dDraw(lvl){const sc=sceneOf(dTree);VW=sc.vw;
+  const VH=Math.max(330,TOP+Math.max(sc.md,2)*GY+55),el=$('#dsvg');
+  el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+  el.classList.toggle('hidebf',dHard&&dMode==='quiz'&&lvl===0);
+  const roles={};if(dAdded!=null)roles[dAdded]='new';
+  if(lvl>0&&dBad){const i=dInfo(dBad);roles[i.A.k]='A';
+    if(lvl>1&&i.B)roles[i.B.k]='B';if(lvl>2&&i.C)roles[i.C.k]='C'}
+  const pos={};for(const k in sc.pos)pos[k]={...sc.pos[k],o:1};
+  frame(Object.assign(blank(),sc,{roles}),pos,true,VH,null,el)}
+function dBadCount(n){return n?((Math.abs(dh(n.r)-dh(n.l))>=2?1:0)+dBadCount(n.l)+dBadCount(n.r)):0}
+const DOPT=[['LL','LL'],['RR','RR'],['LR','LR'],['RL','RL'],['none','No rotation needed']];
+function dPaintOpts(picked){
+  $('#dOpts').innerHTML=DOPT.map(([v,t])=>{let c='';
+    if(dDone){if(v===dCase)c='right';else if(v===picked)c='wrong'}
+    return`<button data-v="${v}" class="${c}"${dDone?' disabled':''}>${t}</button>`}).join('');
+  $('#dOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>dAnswer(b.dataset.v))}
+function dStats(){$('#dStreak').textContent=dStreak;$('#dBest').textContent=dBest;$('#dScore').textContent=`${dOK} / ${dTot}`;
+  $('#dNum').textContent=dMode==='teach'?'Worked example':`Tree ${dNum}`;
+  $('#dMast').innerHTML=DOPT.map(([v,t])=>{const[o,n]=dBy[v],got=o>=3,w=n?Math.round(o/n*100):0;
+    return`<div class="${got?'got':''}"><span class="n">${v==='none'?'none':v}</span><span class="bar"><i style="width:${w}%"></i></span><span class="tick">${got?'\u2713':''}</span><span style="font-size:12px;color:#666">${o}/${n}</span></div>`}).join('');
+  const b=$('#dMode2');b.hidden=!(dHard&&dMode==='quiz');b.textContent='HARD MODE \u00b7 BF HIDDEN';
+  $('#dLvl').innerHTML=dMode==='teach'?'The example runs first. Questions start after it.'
+    :dHard?'BF numbers are hidden \u2014 work them out from the pink heights. They come back when you answer. Miss one and they stay on.'
+    :`Get a 5-streak to unlock <b>hard mode</b>: BF numbers hidden, heights only. (${dStreak}/5)`}
+function dWhy(){
+  if(!dBad)return`Every node here has BF −1, 0 or +1, so it is still an AVL tree: <b>no rotation</b>. Most inserts end this way — a rotation is the exception, not the rule.`;
+  const i=dInfo(dBad),side=i.bfA<0?'left':'right',
+    lean=i.bfB<0?'left':i.bfB>0?'right':'neither way (level)',same=i.cs[0]===i.cs[1],
+    many=dBadCount(dTree)>1?` <br><b>Note:</b> a node higher up is also at ±2. Always fix the <b>lowest</b> one: that rotation puts the subtree back to the height it had before the insert, so the ones above come back into balance on their own.`:'';
+  return`<b>A = ${i.A.k}</b>: BF = ${sg(i.bfA)}, so it is too tall on its <b>${side}</b>.
+    Its taller child <b>B = ${i.B.k}</b> has BF = ${sg(i.bfB)}, so B leans <b>${lean}</b>.
+    ${same?'B leans the same way as A':'B leans the other way'} → <b>${i.cs}</b>, ${same?'<b>1 rotation</b>':'<b>2 rotations</b>'}.${many}`}
+const dTEACH=[
+ i=>[`Step 1 of 3 \u2014 find <b>A</b>`,
+   `Walk up from the key you just inserted (<b>${dAdded}</b>, green) and check each node's BF.
+    The <b>first</b> one you meet with BF \u22122 or +2 is <b>${i.A.k}</b>, now marked <b>A</b>.
+    Everything below A is still fine, which is exactly why you stop at the <b>lowest</b> bad node.`],
+ i=>[`Step 2 of 3 \u2014 find <b>B</b>`,
+   `A's BF is <b>${sg(i.bfA)}</b>, so A is too tall on its <b>${i.bfA<0?'left':'right'}</b> side.
+    Step into that side: A's ${i.bfA<0?'left':'right'} child is <b>${i.B.k}</b>, now marked <b>B</b>.
+    B's own BF is <b>${sg(i.bfB)}</b> \u2014 B leans <b>${i.bfB<0?'left':i.bfB>0?'right':'neither way (level)'}</b>.`],
+ i=>[`Step 3 of 3 \u2014 read the two leans`,
+   `A leans <b>${i.bfA<0?'left':'right'}</b>, B leans <b>${i.bfB<0?'left':i.bfB>0?'right':'the same way (level counts as same)'}</b>.
+    ${i.cs[0]===i.cs[1]
+      ?`Same direction twice \u2192 a <b>straight line</b> \u2192 <b>${i.cs}</b>, <b>1 rotation</b>. If B had leaned the other way it would zig-zag and need two.`
+      :`Two different directions \u2192 a <b>zig-zag</b> \u2192 <b>${i.cs}</b>, <b>2 rotations</b>. If B had leaned the same way as A it would be a straight line and need only one.`}
+    <b>C = ${i.C.k}</b> is the grandchild on that path; it is the node that ends up in the middle.`]];
+function dTeachDraw(){const i=dInfo(dBad),[q,why]=dTEACH[dStep](i);
+  dDraw(dStep+1);dStats();
+  $('#dQ').innerHTML=q;
+  $('#dFeed').innerHTML=`<div class="dwalk">${why}</div>`;
+  document.querySelectorAll('.dsteps li').forEach((li,n)=>li.classList.toggle('on',n===dStep));
+  const last=dStep===dTEACH.length-1;
+  $('#dOpts').innerHTML=`<button class="primary" id="dNx">${last?'Your turn \u25b8':'Next \u25b8'}</button>`
+    +(dStep?`<button id="dPv">\u25c2 Back</button>`:'');
+  $('#dNx').onclick=()=>{if(last){dMode='quiz';dTaught=true;
+      document.querySelectorAll('.dsteps li').forEach(li=>li.classList.remove('on'));dNew()}
+    else{dStep++;dTeachDraw()}};
+  const pv=$('#dPv');if(pv)pv.onclick=()=>{dStep--;dTeachDraw()}}
+function dTeach(){const m=dMake(false);if(!m)return;
+  dMode='teach';dStep=0;dTree=m.root;dBad=m.bad;dAdded=m.added;dCase=dInfo(m.bad).cs;dDone=true;
+  dTeachDraw();scrollTo(0,0)}
+$('#dAgain').onclick=dTeach;
+function dAnswer(v){if(dDone)return;dDone=true;dTot++;
+  const ok=v===dCase;if(ok){dOK++;dStreak++;if(dStreak>dBest)dBest=dStreak}else dStreak=0;
+  dBy[dCase][1]++;if(ok)dBy[dCase][0]++;
+  dDraw(3);dPaintOpts(v);dStats();
+  const revise=dBad?`<a class="bigbtn" href="#case-${dInfo(dBad).cs}">Revise ${dInfo(dBad).cs} ▸</a>`:'';
+  $('#dFeed').innerHTML=`<div class="res ${ok?'ok':'no'}"><b>${ok?'✓ Right.':'✗ Not that one.'}</b> ${dWhy()}
+    <div class="dnext"><button class="primary" id="dMore">Another tree ▸</button>${revise}</div></div>`;
+  $('#dMore').onclick=dNew}
+function dNew(){const m=dMake();if(!m)return;dNum++;dMode='quiz';dHard=dStreak>=5;
+  dTree=m.root;dBad=m.bad;dAdded=m.added;
+  dCase=m.bad?dInfo(m.bad).cs:'none';dDone=false;
+  $('#dQ').innerHTML=`Just inserted <b>${m.added}</b> (green). Which fix does this tree need?`;
+  dDraw(0);dPaintOpts();dStats();$('#dFeed').innerHTML='';scrollTo(0,0)}
+function route(){const h=(location.hash||'#home').slice(1);
+  const scr=h.startsWith('case-')||h==='sandbox'?'case':h==='pick'?'pick':h==='drill'?'drill':'home';
+  ['home','pick','case','drill'].forEach(x=>$('#scr-'+x).hidden=x!==scr);
+  if(scr==='case'){const k=h==='sandbox'?'sandbox':h.slice(5);if(CASES[k])showCase(k);else location.hash='#pick'}
+  else{if(scr==='drill'){if(dTaught)dNew();else dTeach()}scrollTo(0,0)}}
+window.addEventListener('hashchange',route);
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.querySelector('#tab-watch [data-goto]').onclick=()=>setTab('try');
+/* puzzle */
+const PZHINT={
+ LL:'Before B.right can point at A, B\'s old right subtree T2 needs a new home. Which line gives it one?',
+ RR:'Before B.left can point at A, B\'s old left subtree T2 needs a new home. Which line gives it one?',
+ LR:'C is about to take over, so its two children have to move out before you overwrite them. Rehome C.right and C.left first, then hang A and B off C.',
+ RL:'C is about to take over, so its two children have to move out before you overwrite them. Rehome C.left and C.right first, then hang A and B off C.'};
+const pzSig=P=>`AVLNode ${P.fn.replace('(A)','')}(AVLNode A):`;
+const PZPRE={LL:['AVLNode B = A.left'],RR:['AVLNode B = A.right'],
+ LR:['AVLNode B = A.left','AVLNode C = B.right'],
+ RL:['AVLNode B = A.right','AVLNode C = B.left']};
+const pzSaved=k=>PZPRE[k]||null;
+function setupPuzzle(){const P=CASES[curCase].puzzle;if(!P)return;pz=[];
+  $('#pzGoal').innerHTML=`<b>Goal:</b> ${P.goal}`;$('#pzRes').innerHTML='';
+  drawPat(curCase,null,$('#pzPic'),$('#pzPicT'));
+  const sv=pzSaved(curCase);
+  $('#pzSkel').innerHTML=`<span class="done">${pzSig(P)}</span>\n`
+    +(sv?sv.map(l=>`<span class="done">  ${l}   // done for you</span>\n`).join(''):'')
+    +`  <span class="slot">your ${P.ans.length} lines go here</span>`;
+  $('#pzSkelNote').textContent=sv?(sv.length>1
+      ?'The height updates at the end are done for you too.'
+      :'updateHeight(A) and updateHeight(B) are done for you.')
+    :'Each balance… call updates its own heights.';
+  $('#pzNote').textContent=P.extra.length===1
+    ? 'One of these lines is a decoy: it is not part of the answer.'
+    : `${P.extra.length} of these lines are decoys: they are not part of the answer.`;
+  $('#pzHintT').textContent=PZHINT[curCase]||'';$('#pzHint').open=false;
+  const all=[...P.ans,...P.extra].map((v,i)=>[v,(i*7+3)%11]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
+  $('#snips').innerHTML=all.map(x=>`<button data-s="${x}">${x}</button>`).join('');
+  $('#snips').querySelectorAll('button').forEach(b=>b.onclick=()=>{pz.push(b.dataset.s);drawScript()});drawScript()}
+function drawScript(res){const P=CASES[curCase].puzzle;
+  $('#script').innerHTML=pz.map((x,i)=>`<li class="${res?(res[i]?'good':'bad'):''}" data-i="${i}" title="click to remove">${x}</li>`).join('')||'<li style="border:0;background:none;color:#888;list-style:none;margin-left:-20px">(no lines yet)</li>';
+  $('#script').querySelectorAll('li[data-i]').forEach(li=>li.onclick=()=>{pz.splice(+li.dataset.i,1);$('#pzRes').innerHTML='';drawScript()});
+  $('#snips').querySelectorAll('button').forEach(b=>b.disabled=pz.includes(b.dataset.s))}
+$('#pzClear').onclick=()=>{pz=[];$('#pzRes').innerHTML='';drawScript()};
+function pzCheck(){const P=CASES[curCase].puzzle;
+  for(let i=0;i<pz.length;i++)if(!P.ans.includes(pz[i]))
+    return{bad:i,msg:P.whyWrong[pz[i]]||'That line is not part of the answer.'};
+  if(pz.length<P.ans.length)
+    return{bad:pz.length,msg:`Not finished yet: ${P.fn} needs ${P.ans.length} lines.`};
+  const at=i=>pz.indexOf(P.ans[i]);
+  for(const[a,b]of(P.order||[])){if(at(b)<at(a))
+    return{bad:at(b),msg:P.whyWrong[P.ans[b]]||`<b>${P.ans[b]}</b> has to come after <b>${P.ans[a]}</b>.`}}
+  return null}
+$('#pzRun').onclick=()=>{const P=CASES[curCase].puzzle;const fail=pzCheck();
+  const res=pz.map((x,i)=>!fail||i!==fail.bad);const ok=!fail;drawScript(res);
+  if(ok){const sv=pzSaved(curCase);
+    const tail=sv&&sv.length>1?'\n  updateHeight(A)\n  updateHeight(B)\n  updateHeight(C)\n  return C':'';
+    const full=`${pzSig(P)}\n${sv?sv.map(l=>'  '+l+'\n').join(''):''}${P.ans.map(l=>'  '+l).join('\n')}${tail}`;
+    $('#pzRes').innerHTML=`<div class="res ok"><b>✓ It works!</b> ${P.fn} restores the balance. ${curCase.length===2&&curCase[0]===curCase[1]?'Remember the order: A takes B\'s inner child, B takes A, B takes A\'s place.':`These four moves are exactly what the two rotations do, written out flat \u2014 ${curCase==='LR'?'left at B, then right at A':'right at B, then left at A'}. Same tree, no function calls. Watch tab 1 to see it happen as two rotations.`} <button data-goto2="watch">Watch it on the tree again</button><pre class="m">${full}</pre></div>`}
+  else $('#pzRes').innerHTML=`<div class="res no"><b>✗ Line ${fail.bad+1} is a problem.</b> ${fail.msg} <i>Click a line to remove it and try again.</i></div>`;
+  const g=$('#pzRes').querySelector('[data-goto2]');if(g)g.onclick=()=>setTab('watch')};
+
+/* ---------- first-run quick start ---------- */
+const iN=(x,y,k,h,bf,dl,col)=>`<g class="rv" style="animation-delay:${dl}s">`
+  +`<circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="${col||'#111'}" stroke-width="${col?3:1.7}"/>`
+  +`<text class="ik" x="${x}" y="${y}">${k}</text>`
+  +(h!=null?`<text class="hgt" x="${x-17}" y="${y-9}" text-anchor="end">${h}</text>`:'')
+  +(bf!=null?`<text class="bf${Math.abs(bf)>1?' bad':''}" x="${x+17}" y="${y-9}">${sg(bf)}</text>`:'')+`</g>`;
+const iE=(a,b,c,d,dl)=>`<line class="rv" style="animation-delay:${dl}s" x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#555" stroke-width="1.8"/>`;
+const iMini=(ox,pts,nm,rot)=>{let o=`<g class="rv" style="animation-delay:${0.12*ox/75}s">`;
+  for(let i=0;i<2;i++)o+=`<line x1="${ox+pts[i][0]}" y1="${pts[i][1]}" x2="${ox+pts[i+1][0]}" y2="${pts[i+1][1]}" stroke="#666" stroke-width="1.6"/>`;
+  ['A','B','C'].forEach((n,i)=>{o+=`<circle cx="${ox+pts[i][0]}" cy="${pts[i][1]}" r="10" fill="#fff" stroke="${RC[n]}" stroke-width="2"/>`
+    +`<text class="itag" x="${ox+pts[i][0]}" y="${pts[i][1]+4}" fill="${RC[n]}">${n}</text>`});
+  o+=`<text class="itag" x="${ox+35}" y="106" fill="#111">${nm}</text>`
+    +`<text class="ilb" x="${ox+35}" y="124">${rot}</text></g>`;return o};
+const INTRO=[
+ {t:'Every node carries two numbers',
+  p:'<b style="color:#c2187a">Pink</b> is the height. <b style="color:#1a8a1a">Green</b> is the balance factor: right minus left.',
+  d:()=>iE(150,57,100,90,.15)+iE(150,57,200,90,.15)
+    +iN(150,42,30,1,0,0)+iN(100,105,20,0,0,.35)+iN(200,105,40,0,0,.5)
+    +`<text class="ilb" x="150" y="140">a leaf is height 0 · an empty subtree is −1</text>`},
+ {t:'±2 is the alarm',
+  p:'−1, 0 and +1 are fine. The moment a node hits ±2, you fix it.',
+  d:()=>iN(60,62,'x',null,0,0)+iN(150,62,'y',null,-1,.35)+iN(240,62,'z',null,-2,.7,'#c00')
+    +`<text class="ilb" x="60" y="100">fine</text><text class="ilb" x="150" y="100">fine</text>`
+    +`<text class="itag rv" style="animation-delay:.95s" x="240" y="101" fill="#c00">FIX IT</text>`
+    +`<text class="ilb" x="150" y="134">this is the only thing you are ever looking for</text>`},
+ {t:'Three nodes get names',
+  p:'<b>A</b> is the lowest node at ±2. <b>B</b> is its taller child. <b>C</b> is the next one down.',
+  d:()=>iE(166,43,126,62,.3)+iE(126,87,86,106,.75)
+    +iN(166,28,'A',null,-2,0,RC.A)+iN(126,72,'B',null,-1,.45,RC.B)+iN(86,116,'C',null,0,.9,RC.C)
+    +`<text class="ilb" x="239" y="32">lowest at ±2</text><text class="ilb" x="199" y="76">taller child</text>`
+    +`<text class="ilb" x="150" y="146">everything else is bookkeeping</text>`},
+ {t:'The shape tells you the fix', vb:'0 0 310 150',
+  p:'Same direction twice → one rotation. A zig-zag → two.',
+  d:()=>iMini(0,[[48,16],[32,46],[16,76]],'LL','1 rotation')
+    +iMini(78,[[22,16],[38,46],[54,76]],'RR','1 rotation')
+    +iMini(156,[[48,16],[26,46],[48,76]],'LR','2 rotations')
+    +iMini(234,[[22,16],[44,46],[22,76]],'RL','2 rotations')
+    +`<text class="ilb" x="155" y="144">read the path A → B → C</text>`},
+ {t:'Insert stops. Delete does not.',
+  p:'After an insert, fix the lowest bad node and stop. After a delete, keep checking to the root.',
+  d:()=>{let o=`<text class="itag" x="80" y="20" fill="#111">INSERT</text><text class="itag" x="220" y="20" fill="#111">DELETE</text>`;
+    const ys=[40,66,92,118];
+    ys.forEach((y,i)=>{o+=`<circle class="rv" style="animation-delay:${.1*i}s" cx="80" cy="${y}" r="9" fill="#fff" stroke="#999"/>`;
+      o+=`<circle class="rv" style="animation-delay:${.1*i}s" cx="220" cy="${y}" r="9" fill="#fff" stroke="#999"/>`});
+    o+=`<text class="itag rv" style="animation-delay:.55s" x="80" y="122" fill="#2d8a2d">✓</text>`
+      +`<text class="ilb rv" style="animation-delay:.7s" x="80" y="143">then stop</text>`;
+    ys.forEach((y,i)=>{o+=`<text class="itag rv" style="animation-delay:${.55+.14*i}s" x="220" y="${y+4}" fill="#2d8a2d">✓</text>`});
+    o+=`<text class="ilb rv" style="animation-delay:1.2s" x="220" y="143">all the way up</text>`;return o}}
+];
+let iStep=0,iReplay=false;
+const iSeen=()=>{try{return localStorage.getItem('avlIntro')==='1'}catch(e){return false}};
+const iMark=()=>{try{localStorage.setItem('avlIntro','1')}catch(e){}};
+function iDraw(){const c=INTRO[iStep];
+  $('#iStepLbl').textContent=`Quick start · ${iStep+1} of ${INTRO.length}`;
+  $('#iTitle').textContent=c.t;$('#iText').innerHTML=c.p;
+  const sv=$('#iSvg');sv.setAttribute('viewBox',c.vb||'0 0 300 150');sv.innerHTML=c.d();
+  $('#iDots').innerHTML=INTRO.map((_,i)=>`<i class="${i===iStep?'on':i<iStep?'seen':''}"></i>`).join('');
+  $('#iBack').disabled=iStep===0;
+  $('#iNext').textContent=iStep===INTRO.length-1?'Start ▸':'Next ▸'}
+function iOpen(replay){iReplay=!!replay;iStep=0;$('#iX').hidden=!replay;$('#intro').hidden=false;iDraw();$('#iNext').focus()}
+function iClose(){$('#intro').hidden=true;iMark()}
+$('#iNext').onclick=()=>{if(iStep<INTRO.length-1){iStep++;iDraw()}else iClose()};
+$('#iBack').onclick=()=>{if(iStep){iStep--;iDraw()}};
+$('#iX').onclick=iClose;$('#iAgain').onclick=()=>iOpen(true);
+addEventListener('keydown',e=>{if($('#intro').hidden)return;
+  if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();e.stopPropagation();$('#iNext').click()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();$('#iBack').click()}
+  else if(e.key==='Escape'&&iReplay){e.stopPropagation();iClose()}},true);
+route();
+if(!iSeen())iOpen(false);
+}
+</script>
+</body>
+</html>

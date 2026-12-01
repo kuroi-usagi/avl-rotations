@@ -1,0 +1,10 @@
+# Working documents — kept locally, not published with the site
+PROJECT_BRIEF.md
+RUBRIC_TEST_PROMPT.md
+
+# Earlier prototype, not part of this submission
+cuckoo.html
+
+# Local tooling
+.claude/
+.DS_Store
