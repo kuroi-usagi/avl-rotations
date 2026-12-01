@@ -12,9 +12,12 @@ One file, `index.html`. No framework, no dependencies, nothing to install.
 
 ## First time through
 
-Five cards before anything else: what the two numbers on a node mean, when a
-balance factor hits ±2, how to name A, B and C, the four shapes, and where
-delete differs from insert.
+Eight cards before anything else, and they start from the beginning: what a
+binary search tree is and why its depth is what costs you, what happens when
+you insert sorted keys (the tree degenerates into a list), and what a rotation
+actually does about it. Only then do heights and balance factors appear, the
+±2 trigger, naming A, B and C, the four shapes, and where delete differs from
+insert.
 
 ![The quick-start cards](docs/img/intro.jpg)
 

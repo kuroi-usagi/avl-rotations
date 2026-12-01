@@ -1136,8 +1136,35 @@ const iMini=(ox,pts,nm,rot)=>{let o=`<g class="rv" style="animation-delay:${0.12
   o+=`<text class="itag" x="${ox+35}" y="106" fill="#111">${nm}</text>`
     +`<text class="ilb" x="${ox+35}" y="124">${rot}</text></g>`;return o};
 const INTRO=[
+ {t:'A search tree is a decision tree',
+  p:'Smaller keys go left, bigger go right. So finding a key means walking <b>one path</b> down. What it costs you is the depth of that path, not the number of nodes.',
+  d:()=>iE(150,43,100,57,.1)+iE(150,43,200,57,.1)
+    +iE(100,87,70,97,.3)+iE(100,87,130,97,.3)
+    +iE(200,87,170,97,.3)+iE(200,87,230,97,.3)
+    +iN(150,28,50,null,null,0,'#2d8a2d')
+    +iN(100,72,30,null,null,.25,'#2d8a2d')+iN(200,72,70,null,null,.25)
+    +iN(70,112,20,null,null,.45)+iN(130,112,40,null,null,.45,'#2d8a2d')
+    +iN(170,112,60,null,null,.45)+iN(230,112,80,null,null,.45)
+    +`<text class="ilb" x="150" y="145">looking for 40: three steps, not seven</text>`},
+ {t:'Sorted input wrecks it',
+  p:'Add 10, 20, 30, 40 in that order and every node hangs off the right. The tree is now a list, and the depth is the whole size.',
+  d:()=>iE(81,32,99,48,.1)+iE(121,68,139,84,.25)+iE(161,104,179,120,.4)
+    +iN(70,22,10,null,null,0)+iN(110,58,20,null,null,.2)
+    +iN(150,94,30,null,null,.35)+iN(190,130,40,null,null,.5)
+    +`<text class="itag rv" style="animation-delay:.75s" x="256" y="72" fill="#c00">depth 4</text>`
+    +`<text class="ilb rv" style="animation-delay:.9s" x="256" y="92">no better than</text>`
+    +`<text class="ilb rv" style="animation-delay:.9s" x="256" y="108">a plain list</text>`},
+ {t:'A rotation is the repair', vb:'0 0 310 150',
+  p:'Nothing is rebuilt. A few links are re-hung, so the same keys sit in the same order in a shorter tree. That is the whole idea; the rest is knowing <b>when</b> and <b>which</b>.',
+  d:()=>iE(49,37,61,53,.1)+iE(79,77,91,93,.2)
+    +iN(40,25,10,null,null,0)+iN(70,65,20,null,null,.15)+iN(100,105,30,null,null,.3)
+    +`<text class="ilb" x="70" y="143">before &#183; depth 3</text>`
+    +`<text class="rv" style="animation-delay:.5s;font:22px Consolas,monospace;text-anchor:middle" x="155" y="78" fill="#555">&#8594;</text>`
+    +iE(223,48,207,77,.75)+iE(237,48,253,77,.75)
+    +iN(230,35,20,null,null,.65,'#2d8a2d')+iN(200,90,10,null,null,.8)+iN(260,90,30,null,null,.8)
+    +`<text class="ilb" x="230" y="143">after &#183; depth 2</text>`},
  {t:'Every node carries two numbers',
-  p:'<b style="color:#c2187a">Pink</b> is the height. <b style="color:#1a8a1a">Green</b> is the balance factor: right minus left.',
+  p:'To catch that early, every node tracks its own height. <b style="color:#c2187a">Pink</b> is the height. <b style="color:#1a8a1a">Green</b> is the balance factor: right minus left.',
   d:()=>iE(150,57,100,90,.15)+iE(150,57,200,90,.15)
     +iN(150,42,30,1,0,0)+iN(100,105,20,0,0,.35)+iN(200,105,40,0,0,.5)
     +`<text class="ilb" x="150" y="140">a leaf is height 0 · an empty subtree is −1</text>`},
