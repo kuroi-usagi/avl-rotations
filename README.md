@@ -1,42 +1,96 @@
 # AVL Rotations, Step by Step
 
-An interactive page for learning why and how AVL trees rebalance themselves. One
-self-contained `index.html` — no build step, no dependencies, no framework.
+**[Open the page →](https://kuroi-usagi.github.io/avl-rotations/)**
 
-## What it does
+An AVL tree keeps itself short by rotating after an insert or a delete. Most
+material shows you the rotation as one animation. This page breaks it into the
+individual pointer assignments and makes you do them yourself.
 
-- **A guided intro** on first visit: five cards covering heights and balance
-  factors, the ±2 alarm, naming A/B/C, the four shapes, and how insertion
-  differs from deletion.
-- **Six lessons** — a full insert, the four rotation cases (LL, RR, LR, RL),
-  and a deletion — where *every pointer reassignment is its own click*, with
-  the matching line of pseudocode highlighted next to the tree.
-- **A wrong rotation, shown failing.** Before each double rotation, the page
-  tries the single rotation instead and lets you watch the tree stay
-  unbalanced.
-- **An order puzzle.** You assemble the rotation function from its lines. Any
-  correct ordering is accepted; each wrong line explains what it would break.
-- **Case-naming practice** on randomly generated trees, with a hard mode that
-  hides the balance factors once you are on a streak.
-- **A live in-order check.** The strip under the tree walks the real child
-  pointers on every step and verifies the keys still come out ascending —
-  which is the reason a rotation is allowed at all.
+One file, `index.html`. No framework, no dependencies, nothing to install.
 
-## Conventions used throughout
+![A lesson mid-rotation](docs/img/lesson.jpg)
 
-- A leaf has height 0; an empty subtree has height −1.
-- BF = height(right) − height(left).
-- **A** is the lowest node with |BF| = 2, **B** is its taller child, **C** is
-  B's child on that side. Subtrees are T1–T4.
-- BF(A) = −2 → L…, BF(A) = +2 → R…. If B leans the same way (or is level) it is
-  LL/RR and takes one rotation; if B leans the other way it is LR/RL and takes
-  two.
+## First time through
 
-## Running it
+Five cards before anything else: what the two numbers on a node mean, when a
+balance factor hits ±2, how to name A, B and C, the four shapes, and where
+delete differs from insert.
 
-Open `index.html` in a browser. That is all — there is nothing to install.
+![The quick-start cards](docs/img/intro.jpg)
+
+## The six lessons
+
+A full insert, the four rotation cases, and a delete. Each one steps through
+the whole operation: walk down to the insertion point, then retrace upward
+updating heights and balance factors, then rotate at the first node that has
+gone out of balance.
+
+Every pointer write is a separate step, and the matching line of pseudocode
+lights up beside the tree.
+
+![Pseudocode with the current line highlighted](docs/img/pseudocode.jpg)
+
+The strip under the tree re-walks the child pointers after each step and checks
+the keys still come out in ascending order. A rotation is allowed to change the
+shape of the tree but not the order of the keys, so that check is the whole
+justification for doing one. While pointers are half-rewired it says so instead
+of showing a tick it can't back up.
+
+Before each double rotation the page runs the single rotation first, so you can
+watch it fail. LR needs two rotations for a reason, and the reason is on screen.
+
+## Write the rotation yourself
+
+Four pointer moves, scrambled, one decoy. Any valid order is accepted — the
+checker knows the real constraint, which is that a subtree has to be rehomed
+before the link holding it gets overwritten. Wrong lines say what they would
+break.
+
+![The code-assembly puzzle](docs/img/puzzle.jpg)
+
+## Practice
+
+Random trees, name the case. It walks you through a worked example before it
+asks anything. Once you're on a streak it hides the balance factors and you
+have to read them off the heights.
+
+![Practice mode with a worked example](docs/img/practice.jpg)
+
+## Conventions used here
+
+- Height of a leaf is 0. Height of an empty subtree is −1.
+- **Balance factor** BF(v) = height(right) − height(left). Negative is
+  left-heavy, positive is right-heavy.
+- **A** is the lowest node with |BF| = 2, **B** is A's taller child, **C** is
+  B's child on the deciding side. Subtrees are T1–T4.
+- BF(A) = −2 → L…, BF(A) = +2 → R…. If B leans the same way as A, or is level,
+  it's LL/RR and takes one rotation. If B leans the other way it's LR/RL and
+  takes two.
+
+**Sign convention warning.** Sources disagree. Wikipedia defines the balance
+factor as right minus left, which is what this page uses. GeeksforGeeks and
+VisuAlgo both define it as left minus right, so their signs are flipped from
+these. The case names and the rotations are the same either way; only the sign
+on the number changes.
+
+## Sources
+
+- [AVL tree](https://en.wikipedia.org/wiki/AVL_tree), Wikipedia — balance
+  factor, retracing, simple vs. double rotation, and the fact that rotations
+  leave the in-order sequence alone.
+- [Insertion in an AVL Tree](https://www.geeksforgeeks.org/dsa/insertion-in-an-avl-tree/),
+  GeeksforGeeks — the LL / LR / RR / RL case split.
+- [Binary Search Tree, AVL Tree](https://visualgo.net/en/avl), VisuAlgo — the
+  four rebalancing cases, and the demonstration that rotation preserves the BST
+  property.
+- [AVL Tree Visualization](https://www.cs.usfca.edu/~galles/visualization/AVLtree.html),
+  David Galles, University of San Francisco.
+
+## Running it locally
+
+Open `index.html` in a browser. That's it.
 
 ## Browser support
 
-Tested in Chromium at widths from 375px to 1920px. Uses plain ES2020, SVG and
-CSS grid.
+Chromium, tested from 375 px to 1920 px wide. Plain ES2020, SVG and CSS grid.
+Respects `prefers-reduced-motion`.
