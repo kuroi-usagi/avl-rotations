@@ -379,6 +379,33 @@ footer{margin-top:14px;color:#666;font-size:13px}
 .dkin{animation:dkpop .32s ease both}
 @keyframes dkpop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.dkin{animation:none}}
+
+/* Same keys, two trees */
+#scr-cmp{height:calc(100vh - 44px);overflow:hidden}
+#scr-cmp .rule1{margin:0 0 10px;font-size:13.5px;color:#333}
+.cmpbar,.cmpfind{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:#f4f7fa;border:1px solid #dde4ec}
+.cmpbar{margin-bottom:10px}
+.cmpfind{margin-top:10px;flex:none}
+.cmpbar input[type=text]{flex:1 1 200px;min-width:150px;font:inherit;padding:4px 7px}
+.cmpfind input{width:84px;font:inherit;padding:4px 7px}
+.cpre{font-size:12px;color:#5b6678}
+.lnk{appearance:none;background:none;border:none;font:inherit;font-size:12px;color:#0a4fa8;text-decoration:underline;cursor:pointer;padding:0 1px}
+.lnk:hover{color:#c00}
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.cmpcard{display:flex;flex-direction:column;min-height:0;min-width:0}
+.cmpcard h4{margin:0;padding:5px 9px;font-size:13px;background:#f3f3f3;border-bottom:1px solid #ddd;display:flex;gap:8px;align-items:baseline}
+.cno{font-weight:normal;font-size:11.5px;color:#c00}
+.cyes{font-weight:normal;font-size:11.5px;color:#1a7a1a}
+.cmpcard svg{flex:1;min-height:0;width:100%;display:block;background:#fff}
+.cstat{display:flex;margin:0;border-top:1px solid #e6ebf1;background:#fbfcfd}
+.cstat>div{flex:1;padding:4px 9px 5px;text-align:center;border-right:1px solid #eef2f6}
+.cstat>div:last-child{border-right:none}
+.cstat dt{font-size:10px;letter-spacing:.4px;color:#6b7686;text-transform:uppercase}
+.cstat dd{margin:1px 0 0;font:bold 17px Consolas,monospace}
+.cstat dd.cbig{color:#c00}
+.cres{font-size:13px}
+.cbad{color:#c00}.cgood{color:#1a7a1a}
+@media(max-width:860px){.cmpgrid{grid-template-columns:1fr}#scr-cmp{height:auto;overflow:visible}.cmpcard svg{height:240px;flex:none}}
 </style>
 </head>
 <body>
@@ -574,6 +601,38 @@ RL → rotate right at B, then left at A</pre>
   </div>
   <div class="pfoot">Free to use for teaching.</div>
 </section>
+
+<section class="scr" id="scr-cmp" hidden>
+  <div class="appbar"><a class="logo" href="#home">AVL Rotations</a><span class="crumbs"><a href="#home">Home</a> &rsaquo; <a href="#pick">Cases</a> &rsaquo; Same keys, two trees</span></div>
+  <div class="topbar"><h2>Same keys, two trees</h2></div>
+  <p class="rule1">The same numbers go into a plain binary search tree and into an AVL tree. Only the AVL tree rotates. Watch what that does to the height, and to the number of comparisons a lookup costs.</p>
+  <div class="cmpbar">
+    <span class="lbl2">Keys:</span>
+    <input type="text" id="cSeq" value="10 20 30 40 50 60 70" aria-label="Keys to insert">
+    <button class="primary" id="cLoad">Insert them</button>
+    <button id="cStep">Insert next</button>
+    <button id="cReset">Clear</button>
+    <span class="cpre">try: <button class="lnk" data-seq="10 20 30 40 50 60 70">already sorted</button> &middot; <button class="lnk" data-seq="50 30 70 20 40 60 80">balanced order</button> &middot; <button class="lnk" data-seq="rand">random 10</button></span>
+  </div>
+  <div class="cmpgrid">
+    <section class="card cmpcard"><h4>Plain BST <span class="cno">no rotations</span></h4>
+      <svg id="cSvgB" aria-label="Plain binary search tree"></svg>
+      <dl class="cstat"><div><dt>nodes</dt><dd id="cNb">0</dd></div><div><dt>height</dt><dd id="cHb">&minus;1</dd></div><div><dt>worst lookup</dt><dd id="cWb">0</dd></div></dl>
+    </section>
+    <section class="card cmpcard"><h4>AVL tree <span class="cyes">rotates when |BF| = 2</span></h4>
+      <svg id="cSvgA" aria-label="AVL tree"></svg>
+      <dl class="cstat"><div><dt>nodes</dt><dd id="cNa">0</dd></div><div><dt>height</dt><dd id="cHa">&minus;1</dd></div><div><dt>worst lookup</dt><dd id="cWa">0</dd></div></dl>
+    </section>
+  </div>
+  <div class="cmpfind">
+    <span class="lbl2">Look up a key:</span>
+    <input type="number" id="cFind" min="1" max="999" value="70" aria-label="Key to look up">
+    <button id="cGo">Search both</button>
+    <span id="cRes" class="cres" aria-live="polite"></span>
+  </div>
+  <p class="pfoot" id="cFoot"></p>
+</section>
+
 </main>
 <div class="ovl" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="iTitle">
   <div class="intro">
@@ -1031,7 +1090,7 @@ const CASES={
 };
 const ORDER=['full','LL','RR','LR','RL','del'];
 let curCase=null,curTab='watch',pz=[];
-$('#cards').innerHTML=ORDER.map(k=>{const c=CASES[k];return`<a class="cardlink" href="#case-${k}">${miniShape(c.shape)}<span><b>${c.name}</b><span>${c.sub}</span>${c.sig?`<span class="sig">${c.sig}</span>`:''}</span></a>`}).join('')+`<a class="cardlink wide" href="#drill"><svg viewBox="0 0 64 64" aria-label="practice"><circle cx="20" cy="18" r="7" fill="#fff" stroke="#c00" stroke-width="2"/><circle cx="34" cy="38" r="7" fill="#fff" stroke="#0a4fa8" stroke-width="2"/><circle cx="20" cy="56" r="7" fill="#fff" stroke="#7a1fa2" stroke-width="2"/><line x1="20" y1="25" x2="34" y2="31" stroke="#555" stroke-width="2"/><line x1="34" y1="45" x2="20" y2="49" stroke="#555" stroke-width="2"/></svg><span><b>Practice: name the case</b><span>a new tree every time, until you do not have to think about it</span></span></a>`+`<a class="cardlink wide" href="#sandbox"><svg viewBox="0 0 64 64"><text x="32" y="40" text-anchor="middle" style="font:bold 22px Consolas,monospace">+</text></svg><span><b>Sandbox</b><span>insert and delete your own keys</span></span></a>`;
+$('#cards').innerHTML=ORDER.map(k=>{const c=CASES[k];return`<a class="cardlink" href="#case-${k}">${miniShape(c.shape)}<span><b>${c.name}</b><span>${c.sub}</span>${c.sig?`<span class="sig">${c.sig}</span>`:''}</span></a>`}).join('')+`<a class="cardlink wide" href="#drill"><svg viewBox="0 0 64 64" aria-label="practice"><circle cx="20" cy="18" r="7" fill="#fff" stroke="#c00" stroke-width="2"/><circle cx="34" cy="38" r="7" fill="#fff" stroke="#0a4fa8" stroke-width="2"/><circle cx="20" cy="56" r="7" fill="#fff" stroke="#7a1fa2" stroke-width="2"/><line x1="20" y1="25" x2="34" y2="31" stroke="#555" stroke-width="2"/><line x1="34" y1="45" x2="20" y2="49" stroke="#555" stroke-width="2"/></svg><span><b>Practice: name the case</b><span>a new tree every time, until you do not have to think about it</span></span></a>`+`<a class="cardlink wide" href="#compare"><svg viewBox="0 0 64 64" aria-label="two trees"><circle cx="12" cy="12" r="5" fill="#fff" stroke="#c00" stroke-width="2"/><circle cx="18" cy="30" r="5" fill="#fff" stroke="#c00" stroke-width="2"/><circle cx="24" cy="48" r="5" fill="#fff" stroke="#c00" stroke-width="2"/><line x1="14" y1="17" x2="17" y2="25" stroke="#888" stroke-width="2"/><line x1="20" y1="35" x2="23" y2="43" stroke="#888" stroke-width="2"/><circle cx="48" cy="16" r="5" fill="#fff" stroke="#1a7a1a" stroke-width="2"/><circle cx="40" cy="38" r="5" fill="#fff" stroke="#1a7a1a" stroke-width="2"/><circle cx="56" cy="38" r="5" fill="#fff" stroke="#1a7a1a" stroke-width="2"/><line x1="45" y1="20" x2="42" y2="33" stroke="#888" stroke-width="2"/><line x1="51" y1="20" x2="54" y2="33" stroke="#888" stroke-width="2"/></svg><span><b>Same keys, two trees</b><span>a plain BST beside an AVL tree: watch the height and the lookup cost come apart</span></span></a>`+`<a class="cardlink wide" href="#sandbox"><svg viewBox="0 0 64 64"><text x="32" y="40" text-anchor="middle" style="font:bold 22px Consolas,monospace">+</text></svg><span><b>Sandbox</b><span>insert and delete your own keys</span></span></a>`;
 function setTab(t){curTab=t;const c=CASES[curCase];
   $('#tabs').hidden=c.sandbox||!c.puzzle;
   document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);b.hidden=c.sandbox||(b.dataset.tab==='try'&&!c.puzzle)});
@@ -1165,10 +1224,10 @@ function dNew(){const m=dMake();if(!m)return;dNum++;dMode='quiz';dHard=dStreak>=
   $('#dQ').innerHTML=`Just inserted <b>${m.added}</b> (green). Which fix does this tree need?`;
   dDraw(0);dPaintOpts();dStats();$('#dFeed').innerHTML='';scrollTo(0,0)}
 function route(){const h=(location.hash||'#home').slice(1);
-  const scr=h.startsWith('case-')||h==='sandbox'?'case':h==='pick'?'pick':h==='drill'?'drill':'home';
-  ['home','pick','case','drill'].forEach(x=>$('#scr-'+x).hidden=x!==scr);
+  const scr=h.startsWith('case-')||h==='sandbox'?'case':h==='pick'?'pick':h==='drill'?'drill':h==='compare'?'cmp':'home';
+  ['home','pick','case','drill','cmp'].forEach(x=>$('#scr-'+x).hidden=x!==scr);
   if(scr==='case'){const k=h==='sandbox'?'sandbox':h.slice(5);if(CASES[k])showCase(k);else location.hash='#pick'}
-  else{if(scr==='drill'){if(dTaught)dNew();else dTeach()}scrollTo(0,0)}}
+  else{if(scr==='drill'){if(dTaught)dNew();else dTeach()}if(scr==='cmp'&&!cQ.length)$('#cLoad').click();scrollTo(0,0)}}
 window.addEventListener('hashchange',route);
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 document.querySelector('#tab-watch [data-goto]').onclick=()=>setTab('try');
@@ -1344,6 +1403,64 @@ function dkDraw(){const n=dkCards.length;if(!n)return;
   $('#dkNext').disabled=last&&!puz}
 $('#dkNext').onclick=()=>{if(dkStep<dkCards.length-1){dkStep++;dkDraw()}else setTab('try')};
 $('#dkBack').onclick=()=>{if(dkStep){dkStep--;dkDraw()}};
+
+/* ---------- same keys, two trees: a plain BST beside an AVL tree ---------- */
+const kH=n=>n?n.h:-1,kUp=n=>{n.h=1+Math.max(kH(n.l),kH(n.r))},kBF=n=>kH(n.r)-kH(n.l);
+const kRotR=a=>{const b=a.l;a.l=b.r;b.r=a;kUp(a);kUp(b);return b};
+const kRotL=a=>{const b=a.r;a.r=b.l;b.l=a;kUp(a);kUp(b);return b};
+function kIns(n,k,avl){if(!n)return{k,l:null,r:null,h:0};
+  if(k<n.k)n.l=kIns(n.l,k,avl);else if(k>n.k)n.r=kIns(n.r,k,avl);else return n;
+  kUp(n);if(!avl)return n;const b=kBF(n);
+  if(b<-1){if(kBF(n.l)>0)n.l=kRotL(n.l);return kRotR(n)}
+  if(b>1){if(kBF(n.r)<0)n.r=kRotR(n.r);return kRotL(n)}
+  return n}
+function kPath(n,k){const p=[];while(n){p.push(n.k);if(k===n.k)return{hit:true,p};n=k<n.k?n.l:n.r}return{hit:false,p}}
+function kCount(t){let n=0;(function g(x){if(!x)return;n++;g(x.l);g(x.r)})(t);return n}
+function kDraw(t,el,path){
+  const pos={};let i=0,md=0;
+  (function g(n,d){if(!n)return;g(n.l,d+1);pos[n.k]={i:i++,d};if(d>md)md=d;g(n.r,d+1)})(t,0);
+  if(!i){el.setAttribute('viewBox','0 0 300 150');
+    el.innerHTML='<text x="150" y="78" text-anchor="middle" fill="#8a95a3" style="font:13px system-ui">insert some keys</text>';return}
+  const GX=40,GY=48,P=26,W=Math.max(300,P*2+(i-1)*GX),Hh=P*2+md*GY,
+    X=k=>P+pos[k].i*GX,Y=k=>P+pos[k].d*GY,on=k=>!!path&&path.indexOf(k)>=0;
+  let s='';
+  (function e(n){for(const c of[n.l,n.r])if(c){const hot=on(n.k)&&on(c.k);
+    s+=`<line x1="${X(n.k)}" y1="${Y(n.k)}" x2="${X(c.k)}" y2="${Y(c.k)}" stroke="${hot?'#0a66c2':'#9aa7b4'}" stroke-width="${hot?2.6:1.5}"/>`;e(c)}})(t);
+  (function e(n){const hot=on(n.k);
+    s+=`<circle cx="${X(n.k)}" cy="${Y(n.k)}" r="14" fill="${hot?'#e8f1fc':'#fff'}" stroke="${hot?'#0a66c2':'#333'}" stroke-width="${hot?2.6:1.6}"/>`+
+       `<text x="${X(n.k)}" y="${Y(n.k)+4.5}" text-anchor="middle" style="font:bold 12px Consolas,monospace" fill="${hot?'#0a4fa8':'#111'}">${n.k}</text>`;
+    for(const c of[n.l,n.r])if(c)e(c)})(t);
+  el.setAttribute('viewBox',`0 0 ${W} ${Hh}`);el.innerHTML=s}
+let cB=null,cA=null,cQ=[],cQi=0,cPB=[],cPA=[];
+function cStats(){const hb=kH(cB),ha=kH(cA);
+  $('#cNb').textContent=kCount(cB);$('#cNa').textContent=kCount(cA);
+  $('#cHb').textContent=hb;$('#cHa').textContent=ha;
+  $('#cWb').textContent=Math.max(hb+1,0);$('#cWa').textContent=Math.max(ha+1,0);
+  $('#cHb').className=hb>ha?'cbig':'';$('#cWb').className=hb>ha?'cbig':'';
+  kDraw(cB,$('#cSvgB'),cPB);kDraw(cA,$('#cSvgA'),cPA);
+  const left=cQ.length-cQi,box=cParse($('#cSeq').value),
+    same=box.length===cQ.length&&box.every((x,i)=>x===cQ[i]);
+  $('#cStep').disabled=same?!left:!box.length;
+  $('#cFoot').textContent=left?`${left} key${left>1?'s':''} still to insert.`:''}
+function cParse(s){const seen=new Set();return (String(s).match(/\d+/g)||[]).map(Number)
+  .filter(x=>x>0&&x<1000&&!seen.has(x)&&seen.add(x)).slice(0,22)}
+function cClear(keys){cB=null;cA=null;cQ=keys||[];cQi=0;cPB=[];cPA=[];$('#cRes').textContent='';cStats()}
+function cOne(){if(cQi>=cQ.length)return;const k=cQ[cQi++];cB=kIns(cB,k,false);cA=kIns(cA,k,true);cPB=[k];cPA=[k];cStats()}
+$('#cLoad').onclick=()=>{cClear(cParse($('#cSeq').value));while(cQi<cQ.length)cOne();cPB=[];cPA=[];cStats()};
+$('#cStep').onclick=()=>{const box=cParse($('#cSeq').value);
+  if(box.length!==cQ.length||box.some((x,i)=>x!==cQ[i]))cClear(box);
+  cOne()};
+$('#cSeq').oninput=()=>cStats();
+$('#cReset').onclick=()=>cClear([]);
+document.querySelectorAll('#scr-cmp .lnk').forEach(b=>{b.onclick=()=>{let v=b.dataset.seq;
+  if(v==='rand'){const s=new Set();while(s.size<10)s.add(1+Math.floor(Math.random()*99));v=[...s].join(' ')}
+  $('#cSeq').value=v;$('#cLoad').click()}});
+$('#cGo').onclick=()=>{const k=+$('#cFind').value;if(!k||!cB){$('#cRes').textContent='Insert some keys first.';return}
+  const rb=kPath(cB,k),ra=kPath(cA,k);cPB=rb.p;cPA=ra.p;cStats();
+  const d=rb.p.length-ra.p.length;
+  $('#cRes').innerHTML=(rb.hit||ra.hit)
+    ?`Found ${k} after <b class="cbad">${rb.p.length}</b> comparisons in the BST and <b class="cgood">${ra.p.length}</b> in the AVL tree${d>0?`, ${d} fewer`:d<0?`, ${-d} more`:', the same'}.`
+    :`${k} is not in the tree. The BST took ${rb.p.length} comparisons to find that out, the AVL tree ${ra.p.length}.`};
 
 $('#xtabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pane]');if(!b)return;
   const k=b.dataset.pane;
