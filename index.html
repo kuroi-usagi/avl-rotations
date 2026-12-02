@@ -359,7 +359,8 @@ footer{margin-top:14px;color:#666;font-size:13px}
 #learnPanel .xpane[data-pane="shapes"] .patbox{flex:1;min-height:0;display:flex;flex-direction:column}
 #learnPanel .xpane[data-pane="shapes"] #pat{flex:1;min-height:0;height:auto;width:100%}
 #learnPanel .xpane[data-pane="code"] .card.code{flex:1;min-height:0;display:flex;flex-direction:column}
-#learnPanel .xpane[data-pane="code"] #code{flex:1;min-height:0;max-height:none;overflow:auto}
+#learnPanel .xpane[data-pane="code"] #code{flex:1;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden}
+#learnPanel .xpane[data-pane="code"] #code div{white-space:pre-wrap;padding-left:26px;text-indent:-18px}
 #learnPanel .xpane>details{margin:0}
 @media(max-width:980px){#learnPanel .xpane.on{flex:none}#learnPanel .xpane[data-pane="shapes"] #pat{height:300px;flex:none}}
 

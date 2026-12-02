@@ -22,6 +22,18 @@ insert/delete difference all come after that, once there is a reason for them.
 
 ![The quick-start cards](docs/img/intro.jpg)
 
+## Same keys, two trees
+
+The same numbers go into a plain binary search tree and into an AVL tree,
+side by side. Only the AVL tree rotates. Insert the whole sequence or one
+key at a time, then look up a key and watch the path light up in both.
+
+Sorted input is the case worth trying first: `10 20 30 40 50 60 70` gives a
+seven-node chain of height 6 next to an AVL tree of height 2, and finding 70
+costs seven comparisons on one side and three on the other.
+
+![A plain BST and an AVL tree built from the same seven keys](docs/img/compare.jpg)
+
 ## The six lessons
 
 A full insert, the four rotation cases, and a delete. Each one steps through
@@ -31,6 +43,11 @@ gone out of balance.
 
 Every pointer write is a separate step, and the matching line of pseudocode
 lights up beside the tree.
+
+The panel on the left holds four tabs — the idea, the four shapes, the
+pseudocode, and the fine print. The idea arrives as a short deck you click
+through rather than a wall of text, so nothing is cut off and there is nothing
+to scroll past.
 
 ![Pseudocode with the current line highlighted](docs/img/pseudocode.jpg)
 
