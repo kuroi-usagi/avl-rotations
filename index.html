@@ -333,7 +333,7 @@ footer{margin-top:14px;color:#666;font-size:13px}
           <li>Look at A's taller child, <b>B</b>. Which way does B lean?</li>
           <li>Same way as A (or level) → one rotation, <b>LL</b> / <b>RR</b>.<br>The other way → two rotations, <b>LR</b> / <b>RL</b>.</li>
         </ol>
-        <p class="skelnote">Not every tree needs a rotation. Check before you reach for one.</p>
+        <p class="skelnote">Not every tree needs a rotation. Check the balance factors before choosing one.</p>
       </section>
       <section class="card"><h2>This run</h2>
         <div class="dstats"><div><b id="dStreak">0</b><span>streak</span></div><div><b id="dBest">0</b><span>best</span></div><div><b id="dScore">0 / 0</b><span>correct</span></div></div>
@@ -1008,10 +1008,10 @@ function dStats(){$('#dStreak').textContent=dStreak;$('#dBest').textContent=dBes
     return`<div class="${got?'got':''}"><span class="n">${v==='none'?'none':v}</span><span class="bar"><i style="width:${w}%"></i></span><span class="tick">${got?'\u2713':''}</span><span style="font-size:12px;color:#666">${o}/${n}</span></div>`}).join('');
   const b=$('#dMode2');b.hidden=!(dHard&&dMode==='quiz');b.textContent='HARD MODE \u00b7 BF HIDDEN';
   $('#dLvl').innerHTML=dMode==='teach'?'The example runs first. Questions start after it.'
-    :dHard?'BF numbers are hidden \u2014 work them out from the pink heights. They come back when you answer. Miss one and they stay on.'
+    :dHard?'BF numbers are hidden. Work them out from the pink heights. They reappear when you answer, and a wrong answer resets the streak, so they stay visible until you rebuild it.'
     :`Get a 5-streak to unlock <b>hard mode</b>: BF numbers hidden, heights only. (${dStreak}/5)`}
 function dWhy(){
-  if(!dBad)return`Every node here has BF −1, 0 or +1, so it is still an AVL tree: <b>no rotation</b>. Most inserts end this way — a rotation is the exception, not the rule.`;
+  if(!dBad)return`Every node here has BF −1, 0 or +1, so the AVL condition still holds and <b>no rotation</b> is needed. Recognising that is part of the exercise: an insert forces a rotation only when some node reaches ±2.`;
   const i=dInfo(dBad),side=i.bfA<0?'left':'right',
     lean=i.bfB<0?'left':i.bfB>0?'right':'neither way (level)',same=i.cs[0]===i.cs[1],
     many=dBadCount(dTree)>1?` <br><b>Note:</b> a node higher up is also at ±2. Always fix the <b>lowest</b> one: that rotation puts the subtree back to the height it had before the insert, so the ones above come back into balance on their own.`:'';
@@ -1022,7 +1022,7 @@ const dTEACH=[
  i=>[`Step 1 of 3 \u2014 find <b>A</b>`,
    `Walk up from the key you just inserted (<b>${dAdded}</b>, green) and check each node's BF.
     The <b>first</b> one you meet with BF \u22122 or +2 is <b>${i.A.k}</b>, now marked <b>A</b>.
-    Everything below A is still fine, which is exactly why you stop at the <b>lowest</b> bad node.`],
+    Every node below A still satisfies the condition, which is why the <b>lowest</b> unbalanced node is the one to rebalance.`],
  i=>[`Step 2 of 3 \u2014 find <b>B</b>`,
    `A's BF is <b>${sg(i.bfA)}</b>, so A is too tall on its <b>${i.bfA<0?'left':'right'}</b> side.
     Step into that side: A's ${i.bfA<0?'left':'right'} child is <b>${i.B.k}</b>, now marked <b>B</b>.
@@ -1032,7 +1032,9 @@ const dTEACH=[
     ${i.cs[0]===i.cs[1]
       ?`Same direction twice \u2192 a <b>straight line</b> \u2192 <b>${i.cs}</b>, <b>1 rotation</b>. If B had leaned the other way it would zig-zag and need two.`
       :`Two different directions \u2192 a <b>zig-zag</b> \u2192 <b>${i.cs}</b>, <b>2 rotations</b>. If B had leaned the same way as A it would be a straight line and need only one.`}
-    <b>C = ${i.C.k}</b> is the grandchild on that path; it is the node that ends up in the middle.`]];
+    <b>C = ${i.C.k}</b> is the grandchild on that path. ${i.cs[0]===i.cs[1]
+      ?`A single rotation moves A and B; C keeps its place under B and is only used to name the case.`
+      :`A double rotation lifts C to the top of this subtree, because its key lies between B's and A's.`}`]];
 function dTeachDraw(){const i=dInfo(dBad),[q,why]=dTEACH[dStep](i);
   dDraw(dStep+1);dStats();
   $('#dQ').innerHTML=q;
